@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+.output/
+.nitro/
+.tanstack/
+.vinxi/
+
+# caches
+.cache/
+*.tsbuildinfo
+
+# local state (embedded PGlite data, uploads)
+.local/
+
+# env
+.env
+.env.*
+!.env.example
+
+# generated
+web/src/routeTree.gen.ts
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

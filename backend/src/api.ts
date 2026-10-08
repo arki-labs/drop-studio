@@ -1,0 +1,10 @@
+import { composeRouter } from '@arki/feature';
+
+import { features } from './features';
+
+/** The oRPC router the web app mounts at `/api/orpc`. */
+export const appRouter = composeRouter(features);
+export type AppRouter = typeof appRouter;
+
+export { createRpcContext, getBootedApp } from './core/context';
+export type { CreateRpcContextInput, RpcContext } from './core/context';

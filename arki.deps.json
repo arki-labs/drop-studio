@@ -1,0 +1,18 @@
+{
+  "linkRoot": "../../packages",
+  "packages": {
+    "@arki/assert": { "path": "assert", "version": "0.0.3" },
+    "@arki/contracts": { "path": "contracts", "version": "0.0.4" },
+    "@arki/db": { "path": "db", "version": "0.1.8" },
+    "@arki/dot": { "path": "dot", "version": "0.4.1" },
+    "@arki/env": { "path": "env", "version": "0.0.8" },
+    "@arki/feature": { "path": "feature", "version": "0.0.1" },
+    "@arki/log": { "path": "log", "version": "0.0.3" },
+    "@arki/ts": { "path": "ts", "version": "0.0.3" },
+    "@arki/design-systems": { "path": "design-systems", "version": null },
+    "@arki/icons": { "path": "ui/icons", "version": null },
+    "@arki/react-hooks": { "path": "react/hooks", "version": null },
+    "@arki/theme": { "path": "theme", "version": null },
+    "@arki/ui": { "path": "ui/base", "version": null }
+  }
+}
