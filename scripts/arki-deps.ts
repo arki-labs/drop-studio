@@ -180,6 +180,9 @@ function main() {
   if (linked.size > 0) console.log(`Registered ${linked.size} global link(s) with bun link.`);
 
   run('bun', ['install'], ROOT);
+  // The manifests were re-serialized above; prettier (packagejson plugin)
+  // owns their key order, so hand them back before the format gate sees them.
+  if (pending.length > 0) run('bun', ['run', 'format:fix'], ROOT);
   if (mode === 'link') shareSingletons(deps);
   console.log(`\nDone: ${mode} mode.`);
 }
