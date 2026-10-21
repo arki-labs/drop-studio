@@ -14,5 +14,15 @@ export const migrations: readonly MigrationMeta[] = [
     "folderMillis": 1791469082000,
     "hash": "be040ce3e23f5b1001dcf0e369c10e57cf462849e3f1be7850151c71ccf6affd",
     "name": "20261008141802_rainy_drax"
+  },
+  {
+    "sql": [
+      "CREATE TYPE \"drop_studio\".\"collection_status\" AS ENUM('draft', 'published');",
+      "\nCREATE TABLE \"drop_studio\".\"collections\" (\n\t\"id\" varchar(256) PRIMARY KEY,\n\t\"brief\" text NOT NULL,\n\t\"title\" text NOT NULL,\n\t\"status\" \"drop_studio\".\"collection_status\" DEFAULT 'draft'::\"drop_studio\".\"collection_status\" NOT NULL,\n\t\"products\" jsonb NOT NULL,\n\t\"provider\" text NOT NULL,\n\t\"model\" text NOT NULL,\n\t\"created_at\" timestamp with time zone DEFAULT now() NOT NULL,\n\t\"published_at\" timestamp with time zone\n);\n"
+    ],
+    "bps": true,
+    "folderMillis": 1792574479000,
+    "hash": "05d1f919b7efd3dd10d41f3c341054ac5d97a694770c20a545de6d7b18b51d39",
+    "name": "20261021092119_sad_human_fly"
   }
 ];

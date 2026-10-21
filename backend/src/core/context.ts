@@ -6,6 +6,7 @@ import { once } from '@arki/ts';
 
 import type { Database } from '../db';
 import type { ProductRepository } from '../features/catalog/repository';
+import type { StudioRepository } from '../features/studio/repository';
 import { app } from '../app';
 import { features } from '../features';
 import { SYSTEM_VISITOR } from '../xray/types';
@@ -32,6 +33,7 @@ export const getBootedApp = once(() =>
  */
 export type Repositories = {
   readonly catalog: ProductRepository;
+  readonly studio: StudioRepository;
 };
 
 export type RpcContext = {

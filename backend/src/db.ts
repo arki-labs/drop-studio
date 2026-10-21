@@ -6,13 +6,14 @@ import { defineRelations } from '@arki/db/orm';
 
 import { env } from './env';
 import { Product } from './features/catalog/schema';
+import { Collection } from './features/studio/schema';
 import { xraySqlLogger } from './xray/sql-logger';
 
 /**
  * Drizzle relations for the whole app. Features add their tables here; the
  * relational query API (`db.query.Product…`) is typed from this object.
  */
-export const relations = defineRelations({ Product }, () => ({}));
+export const relations = defineRelations({ Product, Collection }, () => ({}));
 
 /**
  * The database handle every repository receives. Phase 1 runs on the PGlite

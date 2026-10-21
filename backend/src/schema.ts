@@ -4,3 +4,4 @@
  */
 export * from './features/_schema';
 export * from './features/catalog/schema';
+export * from './features/studio/schema';
