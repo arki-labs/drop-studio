@@ -19,7 +19,7 @@ import { APP_NAME } from './info';
  * which is what the X-ray boot waterfall shows.
  */
 export const app = defineApp(APP_NAME, { version: env.APP_VERSION })
-  .use(
+  .infra(
     log(() => ({
       ...fromEnv(),
       context: asyncContext(),
@@ -27,8 +27,8 @@ export const app = defineApp(APP_NAME, { version: env.APP_VERSION })
       default: { level: 'info', channels: ['stdout'] },
     })),
   )
-  .use(db(dbOptions()))
-  .use(dbMigrations<typeof relations>({ migrations }))
+  .infra(db(dbOptions()))
+  .infra(dbMigrations<typeof relations>({ migrations }))
   .features(features);
 
 export type App = typeof app;
