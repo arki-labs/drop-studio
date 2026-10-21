@@ -10,6 +10,7 @@ import type { XrayAttributes } from './types';
  * not declare their source package yet (lib-gaps #5).
  */
 const PLUGIN_PACKAGES: Readonly<Record<string, string>> = {
+  log: '@arki/log',
   db: '@arki/db',
   'db-migrations': '@arki/db',
   kv: '@arki/kv',

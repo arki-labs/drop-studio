@@ -1,7 +1,7 @@
-import { db } from '@arki/db/dot';
-import { dbMigrations } from '@arki/db/migrate';
+import { db, dbMigrations } from '@arki/db/dot';
 import { defineApp } from '@arki/dot';
-import { plugs } from '@arki/feature/dot';
+import { log } from '@arki/dot/log';
+import { asyncContext, fromEnv, stdout } from '@arki/log/node';
 
 import type { relations } from './db';
 import { dbOptions } from './db';
@@ -13,14 +13,22 @@ import { APP_NAME } from './info';
 /**
  * The Drop Studio backend as a DOT composition.
  *
- * Order matters: `db` publishes the handle, `db-migrations` shapes it (the
- * migrations ship inside the bundle, see `db-migrations.generated.ts`), then
- * each feature boots (seeds, later: queues, schedules). Every hook is a span,
+ * Order matters: `log` switches logging on first, `db` publishes the handle,
+ * `db-migrations` shapes it (the migrations ship inside the bundle, see
+ * `db-migrations.generated.ts`), then each feature boots (seeds, later: queues, schedules). Every hook is a span,
  * which is what the X-ray boot waterfall shows.
  */
 export const app = defineApp(APP_NAME, { version: env.APP_VERSION })
+  .use(
+    log(() => ({
+      ...fromEnv(),
+      context: asyncContext(),
+      channels: { stdout: stdout() },
+      default: { level: 'info', channels: ['stdout'] },
+    })),
+  )
   .use(db(dbOptions()))
   .use(dbMigrations<typeof relations>({ migrations }))
-  .useAll(plugs(features));
+  .features(features);
 
 export type App = typeof app;

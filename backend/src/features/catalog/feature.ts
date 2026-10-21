@@ -1,5 +1,5 @@
+import { feature } from '@arki/dot/feature';
 import { service } from '@arki/dot/plugin';
-import { defineFeature } from '@arki/feature';
 
 import type { Database } from '../../db';
 import { catalogRouter } from './api';
@@ -13,7 +13,7 @@ import { seedCatalog } from './seed';
  * `boot` runs inside the DOT lifecycle after the `db` and `migrations` plugins,
  * so seeding is a plugin hook with its own span in the X-ray boot waterfall.
  */
-export const catalog = defineFeature('catalog', {
+export const catalog = feature('catalog', {
   router: { catalog: catalogRouter },
   repos: { catalog: createProductRepository },
   needs: { db: service<Database>() },

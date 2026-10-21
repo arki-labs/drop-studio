@@ -1,3 +1,5 @@
+import { orThrow } from '@arki/failure';
+
 import type { ProductRepository } from './repository';
 import type { NewProduct } from './types';
 import { productIdFactory } from './ids';
@@ -169,5 +171,6 @@ export const FATHOM_PRODUCTS: readonly SeedProduct[] = [
 /** Insert the catalog if the table is empty. Returns how many rows were added. */
 export async function seedCatalog(repo: ProductRepository): Promise<number> {
   if ((await repo.count()) > 0) return 0;
-  return repo.insertMany(FATHOM_PRODUCTS.map(product => ({ ...product, id: productIdFactory.create() })));
+  // A fresh id that fails to generate is a bug, not a business outcome.
+  return repo.insertMany(FATHOM_PRODUCTS.map(product => ({ ...product, id: orThrow(productIdFactory.create()) })));
 }

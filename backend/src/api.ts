@@ -1,4 +1,4 @@
-import { composeRouter } from '@arki/feature';
+import { composeRouter } from '@arki/dot/feature';
 
 import { features } from './features';
 

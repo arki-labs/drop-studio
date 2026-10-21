@@ -1,12 +1,12 @@
 import { SpanKind, SpanStatusCode, trace } from '@opentelemetry/api';
 import { ORPCError, os } from '@orpc/server';
 
-import { createLogger } from '@arki/log';
+import { getLogger } from '@arki/log';
 
 import type { RpcContext } from './context';
 import { env } from '../env';
 
-const log = createLogger('arki:drop-studio:orpc');
+const log = getLogger('arki:drop-studio:orpc');
 const tracer = trace.getTracer('@drop-studio/backend');
 
 const o = os.$context<RpcContext>();

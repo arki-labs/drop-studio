@@ -2,9 +2,6 @@ import { z } from '@arki/contracts';
 
 import type { Product } from './schema';
 
-/** Branded product id. The `prd` prefix is enforced by `productIdFactory`. */
-export type ProductId = `prd${string}` & { readonly __brand: 'ProductId' };
-
 export const PRODUCT_CATEGORIES = ['ceramics', 'textiles', 'enamelware', 'leather', 'paper'] as const;
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
 export const productCategorySchema = z.enum(PRODUCT_CATEGORIES);

@@ -1,6 +1,7 @@
 import { context, trace } from '@opentelemetry/api';
 
-import { composeRepos } from '@arki/feature';
+import { composeRepos } from '@arki/dot/feature';
+import { orThrow } from '@arki/failure';
 import { once } from '@arki/ts';
 
 import type { Database } from '../db';
@@ -22,7 +23,7 @@ ok * Boot runs as the `system` visitor with the triggering request's span remove
  * docs/plan/phase-1.md.)
  */
 export const getBootedApp = once(() =>
-  withVisitor(SYSTEM_VISITOR, () => app.boot(), trace.deleteSpan(context.active())),
+  withVisitor(SYSTEM_VISITOR, () => orThrow(app.boot()), trace.deleteSpan(context.active())),
 );
 
 /**
