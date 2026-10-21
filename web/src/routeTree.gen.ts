@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ShopIndexRouteImport } from './routes/shop/index'
 import { Route as ShopSlugRouteImport } from './routes/shop/$slug'
+import { Route as StudioIndexRouteImport } from './routes/studio/index'
+import { Route as StudioCollectionIdRouteImport } from './routes/studio/$collectionId'
 import { Route as ApiOrpcSplatRouteImport } from './routes/api/orpc.$'
 import { Route as ApiXrayClearRouteImport } from './routes/api/xray/clear'
 import { Route as ApiXrayStreamRouteImport } from './routes/api/xray/stream'
@@ -29,6 +31,16 @@ const ShopIndexRoute = ShopIndexRouteImport.update({
 const ShopSlugRoute = ShopSlugRouteImport.update({
   id: '/shop/$slug',
   path: '/shop/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudioIndexRoute = StudioIndexRouteImport.update({
+  id: '/studio/',
+  path: '/studio/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudioCollectionIdRoute = StudioCollectionIdRouteImport.update({
+  id: '/studio/$collectionId',
+  path: '/studio/$collectionId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiOrpcSplatRoute = ApiOrpcSplatRouteImport.update({
@@ -50,7 +62,9 @@ const ApiXrayStreamRoute = ApiXrayStreamRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/shop/$slug': typeof ShopSlugRoute
+  '/studio/$collectionId': typeof StudioCollectionIdRoute
   '/shop/': typeof ShopIndexRoute
+  '/studio/': typeof StudioIndexRoute
   '/api/orpc/$': typeof ApiOrpcSplatRoute
   '/api/xray/clear': typeof ApiXrayClearRoute
   '/api/xray/stream': typeof ApiXrayStreamRoute
@@ -58,7 +72,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/shop/$slug': typeof ShopSlugRoute
+  '/studio/$collectionId': typeof StudioCollectionIdRoute
   '/shop': typeof ShopIndexRoute
+  '/studio': typeof StudioIndexRoute
   '/api/orpc/$': typeof ApiOrpcSplatRoute
   '/api/xray/clear': typeof ApiXrayClearRoute
   '/api/xray/stream': typeof ApiXrayStreamRoute
@@ -67,7 +83,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/shop/$slug': typeof ShopSlugRoute
+  '/studio/$collectionId': typeof StudioCollectionIdRoute
   '/shop/': typeof ShopIndexRoute
+  '/studio/': typeof StudioIndexRoute
   '/api/orpc/$': typeof ApiOrpcSplatRoute
   '/api/xray/clear': typeof ApiXrayClearRoute
   '/api/xray/stream': typeof ApiXrayStreamRoute
@@ -77,7 +95,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/shop/$slug'
+    | '/studio/$collectionId'
     | '/shop/'
+    | '/studio/'
     | '/api/orpc/$'
     | '/api/xray/clear'
     | '/api/xray/stream'
@@ -85,7 +105,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/shop/$slug'
+    | '/studio/$collectionId'
     | '/shop'
+    | '/studio'
     | '/api/orpc/$'
     | '/api/xray/clear'
     | '/api/xray/stream'
@@ -93,7 +115,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/shop/$slug'
+    | '/studio/$collectionId'
     | '/shop/'
+    | '/studio/'
     | '/api/orpc/$'
     | '/api/xray/clear'
     | '/api/xray/stream'
@@ -102,7 +126,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ShopSlugRoute: typeof ShopSlugRoute
+  StudioCollectionIdRoute: typeof StudioCollectionIdRoute
   ShopIndexRoute: typeof ShopIndexRoute
+  StudioIndexRoute: typeof StudioIndexRoute
   ApiOrpcSplatRoute: typeof ApiOrpcSplatRoute
   ApiXrayClearRoute: typeof ApiXrayClearRoute
   ApiXrayStreamRoute: typeof ApiXrayStreamRoute
@@ -129,6 +155,20 @@ declare module '@tanstack/react-router' {
       path: '/shop/$slug'
       fullPath: '/shop/$slug'
       preLoaderRoute: typeof ShopSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/studio/': {
+      id: '/studio/'
+      path: '/studio'
+      fullPath: '/studio/'
+      preLoaderRoute: typeof StudioIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/studio/$collectionId': {
+      id: '/studio/$collectionId'
+      path: '/studio/$collectionId'
+      fullPath: '/studio/$collectionId'
+      preLoaderRoute: typeof StudioCollectionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/orpc/$': {
@@ -158,7 +198,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ShopSlugRoute: ShopSlugRoute,
+  StudioCollectionIdRoute: StudioCollectionIdRoute,
   ShopIndexRoute: ShopIndexRoute,
+  StudioIndexRoute: StudioIndexRoute,
   ApiOrpcSplatRoute: ApiOrpcSplatRoute,
   ApiXrayClearRoute: ApiXrayClearRoute,
   ApiXrayStreamRoute: ApiXrayStreamRoute,

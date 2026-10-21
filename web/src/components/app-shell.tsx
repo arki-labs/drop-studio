@@ -27,6 +27,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
             <nav className="flex items-center gap-1 text-sm">
               <NavLink to="/shop">Shop</NavLink>
+              <NavLink to="/studio">Studio</NavLink>
               <Button
                 variant={xray.open ? 'secondary' : 'ghost'}
                 size="sm"
@@ -62,7 +63,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function NavLink({ to, children }: { to: '/shop'; children: ReactNode }) {
+function NavLink({ to, children }: { to: '/shop' | '/studio'; children: ReactNode }) {
   return (
     <Link
       to={to}

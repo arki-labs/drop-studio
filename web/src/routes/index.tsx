@@ -51,8 +51,12 @@ function LandingPage() {
         <EntryCard
           eyebrow="Merchant"
           title="Launch a collection"
-          body="Upload a brief and supplier PDFs; the studio extracts products, writes copy and renders the campaign."
-          action={<Badge variant="outline">Arrives in Phase 3</Badge>}
+          body="Write a brand brief; the studio drafts a collection with a real model, you edit it and publish it to the shop."
+          action={
+            <Button asChild>
+              <Link to="/studio">Open the studio</Link>
+            </Button>
+          }
         />
         <EntryCard
           eyebrow="Developer"

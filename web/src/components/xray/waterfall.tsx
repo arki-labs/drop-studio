@@ -32,6 +32,7 @@ function toRows(trace: XrayTrace): Row[] {
 const PACKAGE_TONES: Record<string, string> = {
   '@arki/dot': 'bg-primary',
   '@arki/db': 'bg-emerald-600',
+  '@arki/ai': 'bg-amber-500',
   '@orpc/server': 'bg-sky-600',
   '@tanstack/react-start': 'bg-stone-500',
 };
@@ -115,10 +116,35 @@ function EventRow({ event }: { event: XrayEvent }) {
       </li>
     );
   }
+  if (event.name === 'ai.call') return <AiCallRow event={event} />;
   return (
     <li className="flex items-center gap-1.5 px-1 py-0.5 text-muted-foreground">
       <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/60" aria-hidden />
       <span className="truncate">{event.name}</span>
+      <PackageChip pkg={event.pkg} />
+    </li>
+  );
+}
+
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 4 });
+
+/** One model call: provider, model, token counts and cost (0 for a local model). */
+function AiCallRow({ event }: { event: XrayEvent }) {
+  const { attributes } = event;
+  const cost = attributes['ai.cost.usd'];
+  return (
+    <li className="flex flex-wrap items-center gap-1.5 px-1 py-0.5 text-muted-foreground" data-xray-event="ai.call">
+      <span className="size-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden />
+      <span className="text-foreground">
+        ai.call {String(attributes['gen_ai.system'])}/{String(attributes['gen_ai.request.model'])}
+      </span>
+      <span>
+        {String(attributes['ai.usage.input'])} in · {String(attributes['ai.usage.output'])} out tokens
+      </span>
+      <span>
+        {typeof cost === 'number' ? usd.format(cost) : '?'}
+        {attributes['ai.cost.basis'] === 'local' ? ' (local)' : ''}
+      </span>
       <PackageChip pkg={event.pkg} />
     </li>
   );
