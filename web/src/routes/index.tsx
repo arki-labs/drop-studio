@@ -12,7 +12,6 @@ export const Route = createFileRoute('/')({
 
 const RUNNING_ON = [
   '@arki/dot',
-  '@arki/feature',
   '@arki/db',
   '@arki/env',
   '@arki/log',

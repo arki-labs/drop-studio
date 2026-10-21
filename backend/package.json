@@ -19,12 +19,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@arki/assert": "link:@arki/assert",
     "@arki/contracts": "link:@arki/contracts",
     "@arki/db": "link:@arki/db",
     "@arki/dot": "link:@arki/dot",
     "@arki/env": "link:@arki/env",
-    "@arki/feature": "link:@arki/feature",
+    "@arki/failure": "link:@arki/failure",
     "@arki/log": "link:@arki/log",
     "@arki/ts": "link:@arki/ts",
     "@electric-sql/pglite": "^0.4.6",
