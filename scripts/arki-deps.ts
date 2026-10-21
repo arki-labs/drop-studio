@@ -18,14 +18,16 @@
  *
  * A third mode checks a release candidate without touching this repo:
  *
- *   candidate <dir> — copy the demo to a fresh temp folder outside the
- *          monorepo, point every `@arki/*` package the candidate contains at
- *          its tarball (`file:`), keep the others at their exact pins, then
- *          install, typecheck, test and build. Prints one JSON report on
+ *   candidate <dir> [<dir>...] — copy the demo to a fresh temp folder outside
+ *          the monorepo, point every `@arki/*` package the candidates contain
+ *          at its tarball (`file:`), keep the others at their exact pins, then
+ *          install, typecheck, test and build. Extra dirs are other waves'
+ *          candidates: the demo uses several waves at once. The first dir
+ *          wins when two hold the same package. Prints one JSON report on
  *          stdout: `{ "steps": [{ "id", "ok", "detail" }] }`. The release
  *          tool (`bun release:arki demo-check`) reads it.
  *
- * Usage: bun scripts/arki-deps.ts link | npm | status | candidate <dir>
+ * Usage: bun scripts/arki-deps.ts link | npm | status | candidate <dir> [<dir>...]
  *
  * link and npm run `bun install` at the end. The script only rewrites
  * `@arki/*` entries that a workspace manifest already declares; it never adds
@@ -73,7 +75,7 @@ type Mode = 'link' | 'npm' | 'status' | 'candidate';
 
 function parseMode(value: string | undefined): Mode {
   if (value === 'link' || value === 'npm' || value === 'status' || value === 'candidate') return value;
-  throw new Error(`Usage: bun scripts/arki-deps.ts link | npm | status | candidate <dir> (got "${value ?? ''}")`);
+  throw new Error(`Usage: bun scripts/arki-deps.ts link | npm | status | candidate <dir> [<dir>...] (got "${value ?? ''}")`);
 }
 
 function readJson<T>(file: string, schema: z.ZodType<T>): T {
@@ -218,15 +220,20 @@ function prepareCopy(dir: string, tarballs: ReadonlyMap<string, string>, deps: D
 }
 
 /** Install, typecheck, test and build the demo against a candidate, in a temp copy. */
-function checkCandidate(arg: string | undefined, deps: DepsFile): Step[] {
-  if (arg === undefined || arg === '') {
-    return [{ id: 'prepare', ok: false, detail: 'Usage: bun scripts/arki-deps.ts candidate <candidate dir>' }];
+function checkCandidate(args: readonly string[], deps: DepsFile): Step[] {
+  const candidateDirs = args.filter(arg => arg !== '').map(arg => path.resolve(arg));
+  if (candidateDirs.length === 0) {
+    return [{ id: 'prepare', ok: false, detail: 'Usage: bun scripts/arki-deps.ts candidate <candidate dir> [<dir>...]' }];
   }
-  const candidateDir = path.resolve(arg);
   const dir = mkdtempSync(path.join(tmpdir(), 'drop-studio-candidate-'));
   try {
-    const candidate = readJson(path.join(candidateDir, 'candidate.json'), candidateFileSchema);
-    const tarballs = new Map(candidate.packages.map(p => [p.name, path.resolve(candidateDir, p.tarball)]));
+    const tarballs = new Map<string, string>();
+    for (const candidateDir of candidateDirs) {
+      const candidate = readJson(path.join(candidateDir, 'candidate.json'), candidateFileSchema);
+      for (const p of candidate.packages) {
+        if (!tarballs.has(p.name)) tarballs.set(p.name, path.resolve(candidateDir, p.tarball));
+      }
+    }
     cpSync(ROOT, dir, { recursive: true, filter: source => !SKIP_DIRS.has(path.basename(source)) });
     const prepared = prepareCopy(dir, tarballs, deps);
     if (!prepared.ok) return [prepared];
@@ -250,7 +257,7 @@ function main() {
   const mode = parseMode(process.argv[2]);
   const deps = readJson(path.join(ROOT, 'arki.deps.json'), depsFileSchema);
   if (mode === 'candidate') {
-    const steps = checkCandidate(process.argv[3], deps);
+    const steps = checkCandidate(process.argv.slice(3), deps);
     process.stdout.write(`${JSON.stringify({ steps })}\n`);
     process.exitCode = steps.every(s => s.ok) ? 0 : 1;
     return;
