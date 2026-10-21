@@ -15,15 +15,18 @@
     "arki:status": "bun scripts/arki-deps.ts status",
     "build": "bun --filter @drop-studio/web build",
     "dev": "bun --filter @drop-studio/web dev",
+    "e2e": "bun run build && rm -rf web/.local/e2e && playwright test",
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
     "lint": "eslint .",
+    "reset": "bun scripts/reset.ts",
     "test": "bun --filter @drop-studio/backend test",
     "typecheck": "tsc --noEmit -p tsconfig.json && bun --filter '*' typecheck"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
+    "@playwright/test": "1.64.0",
     "@tanstack/eslint-plugin-query": "^5.104.1",
     "@tanstack/eslint-plugin-router": "^1.162.0",
     "@types/bun": "^1.4.2",
