@@ -4,6 +4,7 @@ import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node';
 import { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from '@opentelemetry/semantic-conventions';
 
 import type { XrayStore } from './store';
+import { startAiTelemetry } from '../ai/telemetry';
 import { env } from '../env';
 import { APP_NAME } from '../info';
 import { XraySpanProcessor } from './processor';
@@ -36,6 +37,7 @@ export function startXrayTelemetry(): XrayStore {
     spanProcessors: [new XraySpanProcessor(store)],
   });
   provider.register({ contextManager: new AsyncLocalStorageContextManager() });
+  startAiTelemetry();
   g[REGISTERED_KEY] = true;
   return store;
 }

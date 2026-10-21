@@ -4,13 +4,14 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./ai/failures": "./src/ai/failures.ts",
     "./api": "./src/api.ts",
     "./app": "./src/app.ts",
     "./env": "./src/env.ts",
     "./xray": "./src/xray/index.ts",
     "./xray/register": "./src/xray/register.ts",
-    "./xray/visitor": "./src/xray/visitor.ts",
-    "./xray/types": "./src/xray/types.ts"
+    "./xray/types": "./src/xray/types.ts",
+    "./xray/visitor": "./src/xray/visitor.ts"
   },
   "scripts": {
     "db:generate": "drizzle-kit generate && bun ../scripts/bundle-migrations.ts",
@@ -19,6 +20,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@arki/ai": "link:@arki/ai",
     "@arki/contracts": "link:@arki/contracts",
     "@arki/db": "link:@arki/db",
     "@arki/dot": "link:@arki/dot",

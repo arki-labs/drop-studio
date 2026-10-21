@@ -1,6 +1,10 @@
 {
   "linkRoot": "../../packages",
   "packages": {
+    "@arki/ai": {
+      "path": "ai",
+      "version": null
+    },
     "@arki/contracts": {
       "path": "contracts",
       "version": "0.2.0"

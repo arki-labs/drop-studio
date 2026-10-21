@@ -7,6 +7,7 @@
       "devDependencies": {
         "@eslint/js": "^9.39.5",
         "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
+        "@playwright/test": "1.64.0",
         "@tanstack/eslint-plugin-query": "^5.104.1",
         "@tanstack/eslint-plugin-router": "^1.162.0",
         "@types/bun": "^1.4.2",
@@ -27,6 +28,7 @@
       "name": "@drop-studio/backend",
       "version": "0.0.0",
       "dependencies": {
+        "@arki/ai": "link:@arki/ai",
         "@arki/contracts": "link:@arki/contracts",
         "@arki/db": "link:@arki/db",
         "@arki/dot": "link:@arki/dot",
@@ -55,6 +57,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@arki/design-systems": "link:@arki/design-systems",
+        "@arki/failure": "link:@arki/failure",
         "@arki/theme": "link:@arki/theme",
         "@arki/ui": "link:@arki/ui",
         "@drop-studio/backend": "workspace:*",
@@ -86,6 +89,8 @@
     },
   },
   "packages": {
+    "@arki/ai": ["@arki/ai@link:@arki/ai", {}],
+
     "@arki/contracts": ["@arki/contracts@link:@arki/contracts", {}],
 
     "@arki/db": ["@arki/db@link:@arki/db", {}],
@@ -295,6 +300,8 @@
     "@orpc/tanstack-query": ["@orpc/tanstack-query@1.15.5", "", { "dependencies": { "@orpc/shared": "1.15.5" }, "peerDependencies": { "@orpc/client": "1.15.5", "@tanstack/query-core": ">=5.80.2" } }, "sha512-ITKaeWecO/riLn+ZnXBD50D3g62IVDur2pG4Ut7B5a4Lr1k5jHA3ag5rAG0cK8MWBnb2cEoUm7v/qMj9NC1UqA=="],
 
     "@oxc-project/types": ["@oxc-project/types@0.153.0", "", {}, "sha512-jSNrRIyvPVLL5E1z/tS5zLAprosGz/FuI1PWwEOz59j3E4TTTzSpqKb/RDGqJhhW0QHYISGXxq582wGx6T11Tw=="],
+
+    "@playwright/test": ["@playwright/test@1.64.0", "", { "dependencies": { "playwright": "1.64.0" }, "bin": { "playwright": "cli.js" } }, "sha512-oTN9FNYuN6bqQMwiho6jJKLCG2/QOYCixGXuCjRmzOq23eODeukuY2XiAVoVpAECbuezMt1MHQjAiQxK8F+Y+g=="],
 
     "@rolldown/binding-android-arm-eabi": ["@rolldown/binding-android-arm-eabi@1.2.13", "", { "os": "android", "cpu": "arm" }, "sha512-Vu/NICrgdRvUOeaJZIyB2FP63s6fO/4ud5l8dXmxDx9yDyn+mN0y+gsvsVviSli+T361Aqo0h46EuMoobrwawA=="],
 
@@ -905,6 +912,10 @@
     "picocolors": ["picocolors@1.1.1", "", {}, "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA=="],
 
     "picomatch": ["picomatch@4.0.7", "", {}, "sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA=="],
+
+    "playwright": ["playwright@1.64.0", "", { "dependencies": { "playwright-core": "1.64.0" }, "bin": { "playwright": "cli.js" } }, "sha512-kVzTnYFYEyQ9RGzBjNCd2+yEqWmVbxl3AHPynv3qQ6JTjv4a+kwRcnqQwIpuP3NnrnIrE/Q6wWAIAvMfIE2/Yg=="],
+
+    "playwright-core": ["playwright-core@1.64.0", "", { "bin": { "playwright-core": "cli.js" } }, "sha512-T9r+MZkTECl2+oUcZ26YgZzTrYidTsIhYYkJix+6iDOymOb1FB2RLLSOxRGnZGv5DStt+aduIVbt+E8WygXYpg=="],
 
     "possible-typed-array-names": ["possible-typed-array-names@1.1.0", "", {}, "sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg=="],
 
