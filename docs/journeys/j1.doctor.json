@@ -1,0 +1,107 @@
+{
+  "ok": true,
+  "command": ["doctor"],
+  "data": {
+    "snapshotVersion": 2,
+    "generatedAt": "2026-10-21T09:37:40.249Z",
+    "app": {
+      "name": "drop-studio",
+      "state": "booted"
+    },
+    "plugins": [
+      {
+        "plugin": "log",
+        "status": "ok",
+        "issues": []
+      },
+      {
+        "plugin": "db",
+        "status": "ok",
+        "issues": []
+      },
+      {
+        "plugin": "db-migrations",
+        "status": "ok",
+        "issues": []
+      },
+      {
+        "plugin": "catalog",
+        "status": "ok",
+        "issues": []
+      },
+      {
+        "plugin": "studio",
+        "status": "ok",
+        "issues": []
+      }
+    ],
+    "actions": [],
+    "services": [
+      {
+        "service": "db",
+        "plugin": "db",
+        "status": "ok",
+        "issues": []
+      }
+    ],
+    "lifecycle": [
+      {
+        "plugin": "log",
+        "hook": "boot",
+        "state": "booted",
+        "order": 0,
+        "durationMs": 1.0448330000000112,
+        "issues": []
+      },
+      {
+        "plugin": "db",
+        "hook": "configure",
+        "state": "configured",
+        "order": 1,
+        "durationMs": 0.172916999999984,
+        "issues": []
+      },
+      {
+        "plugin": "db",
+        "hook": "boot",
+        "state": "booted",
+        "order": 1,
+        "durationMs": 774.479916,
+        "issues": []
+      },
+      {
+        "plugin": "db-migrations",
+        "hook": "boot",
+        "state": "booted",
+        "order": 2,
+        "durationMs": 15.75324999999998,
+        "issues": []
+      },
+      {
+        "plugin": "catalog",
+        "hook": "boot",
+        "state": "booted",
+        "order": 3,
+        "durationMs": 5.689417000000049,
+        "issues": []
+      },
+      {
+        "plugin": "studio",
+        "hook": "boot",
+        "state": "booted",
+        "order": 4,
+        "durationMs": 0.07379200000002584,
+        "issues": []
+      }
+    ],
+    "issues": [],
+    "status": "success"
+  },
+  "error": null,
+  "meta": {
+    "schema": "arki.cli/1",
+    "version": "0.7.0",
+    "durationMs": 924,
+    "dryRun": false
+  }
+}

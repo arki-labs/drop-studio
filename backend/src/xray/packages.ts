@@ -23,6 +23,7 @@ const PLUGIN_PACKAGES: Readonly<Record<string, string>> = {
 
 const APP_PACKAGE = '@drop-studio/backend';
 
+// #region attribute-package
 export function attributePackage(attributes: XrayAttributes, scope: string, spanName: string): string {
   const explicit = attributes['arki.package'];
   if (typeof explicit === 'string') return explicit;
@@ -33,6 +34,7 @@ export function attributePackage(attributes: XrayAttributes, scope: string, span
   if (spanName.startsWith('dot.') || scope === '@arki/dot') return '@arki/dot';
   return scope;
 }
+// #endregion attribute-package
 
 const require = createRequire(import.meta.url);
 const versionCache = new Map<string, string | undefined>();

@@ -18,9 +18,11 @@
     "e2e": "bun run build && rm -rf web/.local/e2e && playwright test",
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
+    "journeys:capture": "bun scripts/capture-journeys.ts",
     "lint": "eslint .",
     "reset": "bun scripts/reset.ts",
     "test": "bun --filter @drop-studio/backend test",
+    "test:docs": "bun scripts/lessons.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && bun --filter '*' typecheck"
   },
   "devDependencies": {

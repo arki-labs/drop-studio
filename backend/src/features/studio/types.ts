@@ -6,6 +6,7 @@ import { collectionIdFactory } from './ids';
 
 export const COLLECTION_STATUSES = ['draft', 'published'] as const;
 
+// #region collection-schema
 /**
  * One product the model drafts and the merchant edits. It is both the shape
  * the model is asked for and the shape `publish` accepts, so a value the
@@ -29,6 +30,7 @@ export const generatedCollectionSchema = z.object({
   products: z.array(draftProductSchema).min(3).max(5),
 });
 export type GeneratedCollection = z.infer<typeof generatedCollectionSchema>;
+// #endregion collection-schema
 
 export const SUGGESTION_KINDS = ['tagline', 'product'] as const;
 

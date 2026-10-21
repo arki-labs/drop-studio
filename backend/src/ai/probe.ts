@@ -36,7 +36,7 @@ async function probeOllama(settings: AiSettings): Promise<AiSettings | AiProvide
 /**
  * Is the configured provider usable right now? Ollama must answer and have
  * the model installed; OpenAI needs a key. `@arki/ai` has no such check yet
- * (lib-gaps #25), so the demo asks the provider itself.
+ * (lib-gaps #23), so the demo asks the provider itself.
  */
 export function probeProvider(): Promise<AiSettings | AiProviderMissing> {
   const settings = aiSettings();

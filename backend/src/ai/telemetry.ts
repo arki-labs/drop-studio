@@ -11,7 +11,7 @@ type CostBasis = 'local' | 'list-price' | 'default-rate';
 
 function costOf(provider: string, model: string, input: number, output: number): { usd: number; basis: CostBasis } {
   // A model on this machine costs nothing per token. `@arki/ai` would price an
-  // unknown model at its default rate (lib-gaps #26), so local is decided here.
+  // unknown model at its default rate (lib-gaps #24), so local is decided here.
   if (provider.startsWith('ollama')) return { usd: 0, basis: 'local' };
   return { usd: calculateLLMCost(model, input, output), basis: hasKnownPricing(model) ? 'list-price' : 'default-rate' };
 }
@@ -22,7 +22,7 @@ function costOf(provider: string, model: string, input: number, output: number):
  * active span: provider, model, token counts and cost.
  *
  * `@arki/ai` does not hand usage back to its caller and only emits spans when
- * an OTLP endpoint is configured (lib-gaps #24), so the demo registers an AI
+ * an OTLP endpoint is configured (lib-gaps #22), so the demo registers an AI
  * SDK telemetry integration through `@arki/ai/sdk`. The `arki.package`
  * attribute is what files the event under `@arki/ai` in the rail.
  *
