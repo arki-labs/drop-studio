@@ -47,6 +47,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import type { SpawnSyncReturns } from 'node:child_process';
 import { z } from 'zod';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -75,7 +76,9 @@ type Mode = 'link' | 'npm' | 'status' | 'candidate';
 
 function parseMode(value: string | undefined): Mode {
   if (value === 'link' || value === 'npm' || value === 'status' || value === 'candidate') return value;
-  throw new Error(`Usage: bun scripts/arki-deps.ts link | npm | status | candidate <dir> [<dir>...] (got "${value ?? ''}")`);
+  throw new Error(
+    `Usage: bun scripts/arki-deps.ts link | npm | status | candidate <dir> [<dir>...] (got "${value ?? ''}")`,
+  );
 }
 
 function readJson<T>(file: string, schema: z.ZodType<T>): T {
@@ -161,7 +164,14 @@ function tail(text: string, lines = 25): string {
 
 /** Runs one gate with its output captured, so stdout stays a single JSON line. */
 function gate(id: string, args: string[], cwd: string): Step {
-  const result = spawnSync('bun', args, { cwd, encoding: 'utf8', stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  // @types/node says stdout and stderr are strings, but when the spawn itself
+  // fails (no `bun` on PATH) Node leaves them undefined and Bun sets them null.
+  const result: SpawnSyncReturns<string | null | undefined> = spawnSync('bun', args, {
+    cwd,
+    encoding: 'utf8',
+    stdio: 'pipe',
+    maxBuffer: 64 * 1024 * 1024,
+  });
   const command = `bun ${args.join(' ')}`;
   if (result.status === 0) return { id, ok: true, detail: `${command}: ok` };
   const why = result.error?.message ?? `exit ${String(result.status ?? result.signal)}`;
@@ -223,7 +233,9 @@ function prepareCopy(dir: string, tarballs: ReadonlyMap<string, string>, deps: D
 function checkCandidate(args: readonly string[], deps: DepsFile): Step[] {
   const candidateDirs = args.filter(arg => arg !== '').map(arg => path.resolve(arg));
   if (candidateDirs.length === 0) {
-    return [{ id: 'prepare', ok: false, detail: 'Usage: bun scripts/arki-deps.ts candidate <candidate dir> [<dir>...]' }];
+    return [
+      { id: 'prepare', ok: false, detail: 'Usage: bun scripts/arki-deps.ts candidate <candidate dir> [<dir>...]' },
+    ];
   }
   const dir = mkdtempSync(path.join(tmpdir(), 'drop-studio-candidate-'));
   try {
