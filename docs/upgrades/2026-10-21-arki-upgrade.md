@@ -101,3 +101,10 @@ the candidate's `candidate.json` under `checks["demo:drop-studio"]`.
 About 40 tool calls, roughly 30 minutes of agent time, on a heavily loaded
 machine. Six source files changed in substance; no `@arki` package had to be
 patched.
+
+## Journey work
+
+J1 (brief to storefront) added `@arki/ai` in link mode (`version: null` in `arki.deps.json`), so
+`bun run arki:npm` now refuses until it is published (lib-gaps #29). No existing code changed because of an
+`@arki` package. Three `@arki/ai` gaps are worked around in new demo code: token usage and AI spans through
+an AI SDK telemetry integration (#22), a provider probe (#23) and "local costs 0" (#24).
