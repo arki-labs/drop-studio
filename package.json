@@ -9,6 +9,7 @@
     "web"
   ],
   "scripts": {
+    "arki:candidate": "bun scripts/arki-deps.ts candidate",
     "arki:link": "bun scripts/arki-deps.ts link",
     "arki:npm": "bun scripts/arki-deps.ts npm",
     "arki:status": "bun scripts/arki-deps.ts status",

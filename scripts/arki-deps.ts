@@ -1,8 +1,10 @@
 /**
  * Switch every `@arki/*` dependency in this repo between two modes.
  *
- *   npm  — the published version pinned in `arki.deps.json`. What a real user
- *          installs; the only mode allowed at a phase gate and in production.
+ *   npm  — the exact published version pinned in `arki.deps.json` (no `^`, so
+ *          every install gets the bytes the demo was checked against). What a
+ *          real user installs; the only mode allowed at a phase gate and in
+ *          production.
  *   link — Bun global links to the enclosing arki monorepo. Each package is
  *          registered with `bun link` (run from its folder) and referenced as
  *          `link:@arki/<name>`. Bun symlinks it without installing its
@@ -14,14 +16,34 @@
  *          the monorepo. In link mode this script replaces the local copies
  *          with symlinks to the monorepo's, after checking the versions match.
  *
- * Usage: bun scripts/arki-deps.ts link | npm | status
+ * A third mode checks a release candidate without touching this repo:
  *
- * Both modes run `bun install` at the end. The script only rewrites `@arki/*`
- * entries that a workspace manifest already declares; it never adds or
- * removes dependencies.
+ *   candidate <dir> — copy the demo to a fresh temp folder outside the
+ *          monorepo, point every `@arki/*` package the candidate contains at
+ *          its tarball (`file:`), keep the others at their exact pins, then
+ *          install, typecheck, test and build. Prints one JSON report on
+ *          stdout: `{ "steps": [{ "id", "ok", "detail" }] }`. The release
+ *          tool (`bun release:arki demo-check`) reads it.
+ *
+ * Usage: bun scripts/arki-deps.ts link | npm | status | candidate <dir>
+ *
+ * link and npm run `bun install` at the end. The script only rewrites
+ * `@arki/*` entries that a workspace manifest already declares; it never adds
+ * or removes dependencies.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, lstatSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  lstatSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { z } from 'zod';
 
@@ -47,11 +69,11 @@ const manifestSchema = z.looseObject({
   devDependencies: z.record(z.string(), z.string()).optional(),
 });
 
-type Mode = 'link' | 'npm' | 'status';
+type Mode = 'link' | 'npm' | 'status' | 'candidate';
 
 function parseMode(value: string | undefined): Mode {
-  if (value === 'link' || value === 'npm' || value === 'status') return value;
-  throw new Error(`Usage: bun scripts/arki-deps.ts link | npm | status (got "${value ?? ''}")`);
+  if (value === 'link' || value === 'npm' || value === 'status' || value === 'candidate') return value;
+  throw new Error(`Usage: bun scripts/arki-deps.ts link | npm | status | candidate <dir> (got "${value ?? ''}")`);
 }
 
 function readJson<T>(file: string, schema: z.ZodType<T>): T {
@@ -75,12 +97,12 @@ function registerGlobalLink(name: string, deps: DepsFile): void {
   if (result.status !== 0) throw new Error(`bun link failed for ${name}:\n${result.stderr}`);
 }
 
-function specFor(mode: Exclude<Mode, 'status'>, name: string, deps: DepsFile): string | null | undefined {
+function specFor(mode: 'link' | 'npm', name: string, deps: DepsFile): string | null | undefined {
   const entry = deps.packages[name];
   if (!entry) return undefined;
   if (mode === 'link') return `link:${name}`;
   if (entry.version === null) return null;
-  return `^${entry.version}`;
+  return entry.version;
 }
 
 /**
@@ -114,9 +136,125 @@ function shareSingletons(deps: DepsFile): void {
   }
 }
 
+// ---------------------------------------------------------------------------
+// candidate mode
+// ---------------------------------------------------------------------------
+
+/** The part of the release tool's `candidate.json` this script reads. */
+const candidateFileSchema = z.object({
+  packages: z.array(z.object({ name: z.string().startsWith('@arki/'), tarball: z.string().min(1) })),
+});
+
+const rootManifestSchema = z.looseObject({ overrides: z.record(z.string(), z.string()).optional() });
+
+/** One line of the JSON report `bun release:arki demo-check` parses. */
+type Step = { id: string; ok: boolean; detail: string };
+
+/** Never copied into the temp demo: installs and build output are rebuilt, git state is irrelevant. */
+const SKIP_DIRS = new Set(['node_modules', '.git', '.turbo', '.output', '.nitro', '.tanstack', 'dist']);
+
+function tail(text: string, lines = 25): string {
+  return text.trim().split('\n').slice(-lines).join('\n');
+}
+
+/** Runs one gate with its output captured, so stdout stays a single JSON line. */
+function gate(id: string, args: string[], cwd: string): Step {
+  const result = spawnSync('bun', args, { cwd, encoding: 'utf8', stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+  const command = `bun ${args.join(' ')}`;
+  if (result.status === 0) return { id, ok: true, detail: `${command}: ok` };
+  const why = result.error?.message ?? `exit ${String(result.status ?? result.signal)}`;
+  return {
+    id,
+    ok: false,
+    detail: `${command} failed (${why}):\n${tail(`${result.stdout ?? ''}\n${result.stderr ?? ''}`)}`,
+  };
+}
+
+/**
+ * Rewrites the copied manifests: every `@arki/*` package the candidate has
+ * points at its tarball, every other one at its exact pin. The tarballs also
+ * become root `overrides`, because they depend on each other at versions npm
+ * may not have yet; the override makes every copy resolve to the candidate's
+ * bytes (Bun honors only flat `overrides`).
+ */
+function prepareCopy(dir: string, tarballs: ReadonlyMap<string, string>, deps: DepsFile): Step {
+  const problems: string[] = [];
+  for (const [name, tarball] of tarballs) {
+    if (!existsSync(tarball)) problems.push(`${name}: tarball missing at ${tarball}`);
+  }
+  let fromCandidate = 0;
+  for (const workspace of WORKSPACES) {
+    const manifestPath = path.join(dir, workspace, 'package.json');
+    const manifest = readJson(manifestPath, manifestSchema);
+    for (const field of ['dependencies', 'devDependencies'] as const) {
+      const block = manifest[field];
+      if (!block) continue;
+      for (const name of Object.keys(block)) {
+        if (!name.startsWith('@arki/')) continue;
+        const tarball = tarballs.get(name);
+        const pinned = deps.packages[name]?.version;
+        if (tarball !== undefined) {
+          block[name] = `file:${tarball}`;
+          fromCandidate += 1;
+        } else if (pinned !== undefined && pinned !== null) {
+          block[name] = pinned;
+        } else {
+          problems.push(`${workspace}: ${name} is not in the candidate and has no released version in arki.deps.json`);
+        }
+      }
+    }
+    writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  }
+  const rootPath = path.join(dir, 'package.json');
+  const root = readJson(rootPath, rootManifestSchema);
+  const overrides = Object.fromEntries([...tarballs].map(([name, tarball]) => [name, `file:${tarball}`]));
+  writeFileSync(rootPath, `${JSON.stringify({ ...root, overrides: { ...root.overrides, ...overrides } }, null, 2)}\n`);
+  if (problems.length > 0) return { id: 'prepare', ok: false, detail: problems.join('\n') };
+  return {
+    id: 'prepare',
+    ok: true,
+    detail: `${String(fromCandidate)} @arki dependency spec(s) point at candidate tarballs; ${String(tarballs.size)} tarball(s) set as overrides`,
+  };
+}
+
+/** Install, typecheck, test and build the demo against a candidate, in a temp copy. */
+function checkCandidate(arg: string | undefined, deps: DepsFile): Step[] {
+  if (arg === undefined || arg === '') {
+    return [{ id: 'prepare', ok: false, detail: 'Usage: bun scripts/arki-deps.ts candidate <candidate dir>' }];
+  }
+  const candidateDir = path.resolve(arg);
+  const dir = mkdtempSync(path.join(tmpdir(), 'drop-studio-candidate-'));
+  try {
+    const candidate = readJson(path.join(candidateDir, 'candidate.json'), candidateFileSchema);
+    const tarballs = new Map(candidate.packages.map(p => [p.name, path.resolve(candidateDir, p.tarball)]));
+    cpSync(ROOT, dir, { recursive: true, filter: source => !SKIP_DIRS.has(path.basename(source)) });
+    const prepared = prepareCopy(dir, tarballs, deps);
+    if (!prepared.ok) return [prepared];
+    const install = gate('install', ['install'], dir);
+    if (!install.ok) return [prepared, install];
+    return [
+      prepared,
+      install,
+      gate('typecheck', ['run', 'typecheck'], dir),
+      gate('test', ['run', 'test'], dir),
+      gate('build', ['run', 'build'], dir),
+    ];
+  } catch (cause) {
+    return [{ id: 'prepare', ok: false, detail: cause instanceof Error ? cause.message : String(cause) }];
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 function main() {
   const mode = parseMode(process.argv[2]);
   const deps = readJson(path.join(ROOT, 'arki.deps.json'), depsFileSchema);
+  if (mode === 'candidate') {
+    const steps = checkCandidate(process.argv[3], deps);
+    process.stdout.write(`${JSON.stringify({ steps })}\n`);
+    process.exitCode = steps.every(s => s.ok) ? 0 : 1;
+    return;
+  }
   const unreleased = new Set<string>();
   const linked = new Set<string>();
   const rows: string[] = [];
