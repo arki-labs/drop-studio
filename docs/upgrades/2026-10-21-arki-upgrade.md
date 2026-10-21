@@ -26,21 +26,21 @@ web      @arki/theme              link:@arki/theme
 web      @arki/ui                 link:@arki/ui
 ```
 
-| Package              | Pinned in `arki.deps.json` | Workspace now                                 |
-| -------------------- | -------------------------- | --------------------------------------------- |
-| @arki/assert         | 0.0.3                      | removed from the monorepo                     |
-| @arki/contracts      | 0.0.4                      | 0.2.0                                         |
-| @arki/db             | 0.1.9                      | 0.4.0                                         |
-| @arki/dot            | 0.4.1                      | 0.7.0                                         |
-| @arki/env            | 0.0.8                      | 0.1.0                                         |
-| @arki/feature        | 0.0.2                      | removed; API moved into `@arki/dot`           |
-| @arki/log            | 0.0.3                      | 0.2.0                                         |
-| @arki/ts             | 0.0.3                      | 0.0.4                                         |
-| @arki/design-systems | 0.1.1                      | 0.1.3                                         |
-| @arki/icons          | 0.1.1                      | 0.1.2 (path `icons`, was `ui/icons`)          |
-| @arki/react-hooks    | 0.1.1                      | 0.1.2 (path `react-hooks`, was `react/hooks`) |
-| @arki/theme          | 0.2.1                      | 0.2.2                                         |
-| @arki/ui             | 0.1.4                      | 0.1.6 (path `ui`, was `ui/base`)              |
+| Package              | Pinned in `arki.deps.json` | Workspace now                                                                                     |
+| -------------------- | -------------------------- | ------------------------------------------------------------------------------------------------- |
+| @arki/assert         | 0.0.3                      | 0.1.0 in the candidates; its folder is deleted in the workspace working tree; never imported here |
+| @arki/contracts      | 0.0.4                      | 0.2.0                                                                                             |
+| @arki/db             | 0.1.9                      | 0.4.0                                                                                             |
+| @arki/dot            | 0.4.1                      | 0.7.0                                                                                             |
+| @arki/env            | 0.0.8                      | 0.1.0                                                                                             |
+| @arki/feature        | 0.0.2                      | removed; API moved into `@arki/dot`                                                               |
+| @arki/log            | 0.0.3                      | 0.2.0                                                                                             |
+| @arki/ts             | 0.0.3                      | 0.0.4                                                                                             |
+| @arki/design-systems | 0.1.1                      | 0.1.3                                                                                             |
+| @arki/icons          | 0.1.1                      | 0.1.2 (path `icons`, was `ui/icons`)                                                              |
+| @arki/react-hooks    | 0.1.1                      | 0.1.2 (path `react-hooks`, was `react/hooks`)                                                     |
+| @arki/theme          | 0.2.1                      | 0.2.2                                                                                             |
+| @arki/ui             | 0.1.4                      | 0.1.6 (path `ui`, was `ui/base`)                                                                  |
 
 ## Effort log
 
