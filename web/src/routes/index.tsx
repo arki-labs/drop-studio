@@ -10,15 +10,7 @@ export const Route = createFileRoute('/')({
   component: LandingPage,
 });
 
-const RUNNING_ON = [
-  '@arki/dot',
-  '@arki/db',
-  '@arki/env',
-  '@arki/log',
-  '@arki/contracts',
-  '@arki/ui',
-  '@arki/design-systems',
-] as const;
+const RUNNING_ON = ['@arki/dot', '@arki/db', '@arki/env', '@arki/log', '@arki/contracts', '@arki/ui'] as const;
 
 function LandingPage() {
   const xray = useXray();

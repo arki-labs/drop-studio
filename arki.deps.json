@@ -13,10 +13,6 @@
       "path": "db",
       "version": "0.4.0"
     },
-    "@arki/design-systems": {
-      "path": "design-systems",
-      "version": "0.1.3"
-    },
     "@arki/dot": {
       "path": "dot",
       "version": "0.7.0"
@@ -36,14 +32,6 @@
     "@arki/log": {
       "path": "log",
       "version": "0.2.0"
-    },
-    "@arki/react-hooks": {
-      "path": "react-hooks",
-      "version": "0.1.2"
-    },
-    "@arki/theme": {
-      "path": "theme",
-      "version": "0.2.2"
     },
     "@arki/ts": {
       "path": "ts",

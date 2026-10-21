@@ -1,6 +1,6 @@
 # Drop Studio — sitemap
 
-Design system: **atelier** (`@arki/design-systems/atelier`). One system for the whole app.
+Design system: **atelier** (`web/src/styles/atelier.css`, copied from the atelier system; the app owns it). One system for the whole app.
 Phase markers say when a surface gets built; the design should be done for the full map so later phases do not restyle earlier ones.
 
 ## Global

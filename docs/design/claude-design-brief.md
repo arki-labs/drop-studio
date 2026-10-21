@@ -21,7 +21,7 @@ product" first and "I can see the machinery" second.
 
 ## Design system
 
-**atelier** from `@arki/design-systems`: warm, editorial, trust-heavy. Serif headlines
+**atelier** (the app's own `web/src/styles/atelier.css`): warm, editorial, trust-heavy. Serif headlines
 (`font-serif`), humanist sans body, mono for code and numbers. Radius 12px. Warm layered shadows.
 Primary is a saturated amber accent. Use the tokens (`bg-background`, `text-foreground`,
 `bg-card`, `border-border`, `text-muted-foreground`, `bg-primary`, `text-primary`,
