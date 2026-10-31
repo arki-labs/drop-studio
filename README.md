@@ -46,6 +46,34 @@ Services:
 
 With no provider the studio shows a "set up a provider" screen; it never invents a draft.
 
+### Sign in
+
+The shop is public. The studio needs an account, because it calls a paid model and publishes to the shop.
+Sign-in is email and password through `@arki/auth`; no mail service is needed.
+
+To create the first account, run `bun dev`, open <http://localhost:3400/studio>, choose **Create an
+account** and pick a password of 8 or more characters. There is no email check, so the account works at
+once. Each merchant sees and publishes only their own collections. A password-reset mail is not sent; it is
+logged (`DEBUG=arki:mail`).
+
+| Variable           | Default                 | What it does                                                                                                                                      |
+| ------------------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_URL`          | `http://localhost:3400` | The address you open the app at. Sign-in accepts requests from this origin only, so open `localhost`, not `127.0.0.1`.                            |
+| `AUTH_SECRET`      | none (dev only)         | Signs the session cookies. Production refuses to boot without 32+ characters (`openssl rand -base64 32`).                                         |
+| `CLIENT_IP_HEADER` | none                    | The header your proxy writes the client address to. Production refuses to boot without it. Unset locally: every caller shares one sign-up budget. |
+
+Limits, all **in memory, per process**: a restart clears them, and a second process would get its own full
+budget. That fits this demo, which runs as one process (PGlite allows one per data folder).
+
+| Limit                         | Budget per hour              | Refusal                                                      |
+| ----------------------------- | ---------------------------- | ------------------------------------------------------------ |
+| Sign-up, per client address   | 5 accounts                   | 429 with `Retry-After`                                       |
+| Model calls, per account      | 5 `generate`, 15 `suggest`   | `ai.call_limit_reached` (429); the studio says when to retry |
+| Model calls, the whole studio | 30 `generate`, 100 `suggest` | `ai.studio_busy` (503): "the studio is busy, try again in N" |
+
+One address's 5 accounts times the per-account budget stay below the studio-wide cap, so one address alone
+cannot spend it (`backend/src/ai/call-limit.test.ts` checks this).
+
 `bun run reset` puts the demo back to its seed (stop `bun dev` first). In production set
 `PGLITE_DATA_DIR` to an absolute path outside the build output; see [docs/deploy.md](docs/deploy.md).
 
@@ -82,5 +110,6 @@ bun run e2e                  # Playwright: J1–J3 on the built app (fake model 
 E2E_LIVE_LLM=1 bun run e2e   # adds J1 on the real local model
 ```
 
-All must pass before a commit. The source is part of the demo (the X-ray rail links to it, the lessons
+All must pass before a commit. J2 fails in link mode for now: the linked `@arki/ai` no longer fires the
+demo's telemetry hook (lib-gaps #33). The source is part of the demo (the X-ray rail links to it, the lessons
 quote it), so it is held to the same bar as the framework.
