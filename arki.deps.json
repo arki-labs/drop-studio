@@ -23,7 +23,7 @@
     },
     "@arki/failure": {
       "path": "failure",
-      "version": "0.1.0"
+      "version": "0.3.0"
     },
     "@arki/icons": {
       "path": "icons",
@@ -31,11 +31,11 @@
     },
     "@arki/log": {
       "path": "log",
-      "version": "0.2.0"
+      "version": "0.4.0"
     },
     "@arki/ts": {
       "path": "ts",
-      "version": "0.0.4"
+      "version": "0.1.0"
     },
     "@arki/ui": {
       "path": "ui",
