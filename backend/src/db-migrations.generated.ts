@@ -4,43 +4,43 @@ import type { MigrationMeta } from '@arki/db/migrate';
 
 export const migrations: readonly MigrationMeta[] = [
   {
-    "sql": [
-      "CREATE SCHEMA \"drop_studio\";\n",
+    sql: [
+      'CREATE SCHEMA "drop_studio";\n',
       "\nCREATE TYPE \"drop_studio\".\"product_category\" AS ENUM('ceramics', 'textiles', 'enamelware', 'leather', 'paper');",
-      "\nCREATE TABLE \"drop_studio\".\"products\" (\n\t\"id\" varchar(256) PRIMARY KEY,\n\t\"slug\" text NOT NULL UNIQUE,\n\t\"name\" text NOT NULL,\n\t\"tagline\" text NOT NULL,\n\t\"description\" text NOT NULL,\n\t\"category\" \"drop_studio\".\"product_category\" NOT NULL,\n\t\"price_cents\" integer NOT NULL,\n\t\"currency\" varchar(3) DEFAULT 'EUR' NOT NULL,\n\t\"material\" text NOT NULL,\n\t\"colorway\" text NOT NULL,\n\t\"stock\" integer DEFAULT 0 NOT NULL,\n\t\"image_url\" text,\n\t\"attributes\" jsonb DEFAULT '{}' NOT NULL,\n\t\"created_at\" timestamp with time zone DEFAULT now() NOT NULL,\n\t\"updated_at\" timestamp with time zone DEFAULT now() NOT NULL\n);\n",
-      "\nCREATE INDEX \"products_category_idx\" ON \"drop_studio\".\"products\" (\"category\");"
+      '\nCREATE TABLE "drop_studio"."products" (\n\t"id" varchar(256) PRIMARY KEY,\n\t"slug" text NOT NULL UNIQUE,\n\t"name" text NOT NULL,\n\t"tagline" text NOT NULL,\n\t"description" text NOT NULL,\n\t"category" "drop_studio"."product_category" NOT NULL,\n\t"price_cents" integer NOT NULL,\n\t"currency" varchar(3) DEFAULT \'EUR\' NOT NULL,\n\t"material" text NOT NULL,\n\t"colorway" text NOT NULL,\n\t"stock" integer DEFAULT 0 NOT NULL,\n\t"image_url" text,\n\t"attributes" jsonb DEFAULT \'{}\' NOT NULL,\n\t"created_at" timestamp with time zone DEFAULT now() NOT NULL,\n\t"updated_at" timestamp with time zone DEFAULT now() NOT NULL\n);\n',
+      '\nCREATE INDEX "products_category_idx" ON "drop_studio"."products" ("category");',
     ],
-    "bps": true,
-    "folderMillis": 1791469082000,
-    "hash": "be040ce3e23f5b1001dcf0e369c10e57cf462849e3f1be7850151c71ccf6affd",
-    "name": "20261008141802_rainy_drax"
+    bps: true,
+    folderMillis: 1791469082000,
+    hash: 'be040ce3e23f5b1001dcf0e369c10e57cf462849e3f1be7850151c71ccf6affd',
+    name: '20261008141802_rainy_drax',
   },
   {
-    "sql": [
-      "CREATE TYPE \"drop_studio\".\"collection_status\" AS ENUM('draft', 'published');",
-      "\nCREATE TABLE \"drop_studio\".\"collections\" (\n\t\"id\" varchar(256) PRIMARY KEY,\n\t\"brief\" text NOT NULL,\n\t\"title\" text NOT NULL,\n\t\"status\" \"drop_studio\".\"collection_status\" DEFAULT 'draft'::\"drop_studio\".\"collection_status\" NOT NULL,\n\t\"products\" jsonb NOT NULL,\n\t\"provider\" text NOT NULL,\n\t\"model\" text NOT NULL,\n\t\"created_at\" timestamp with time zone DEFAULT now() NOT NULL,\n\t\"published_at\" timestamp with time zone\n);\n"
+    sql: [
+      'CREATE TYPE "drop_studio"."collection_status" AS ENUM(\'draft\', \'published\');',
+      '\nCREATE TABLE "drop_studio"."collections" (\n\t"id" varchar(256) PRIMARY KEY,\n\t"brief" text NOT NULL,\n\t"title" text NOT NULL,\n\t"status" "drop_studio"."collection_status" DEFAULT \'draft\'::"drop_studio"."collection_status" NOT NULL,\n\t"products" jsonb NOT NULL,\n\t"provider" text NOT NULL,\n\t"model" text NOT NULL,\n\t"created_at" timestamp with time zone DEFAULT now() NOT NULL,\n\t"published_at" timestamp with time zone\n);\n',
     ],
-    "bps": true,
-    "folderMillis": 1792574479000,
-    "hash": "05d1f919b7efd3dd10d41f3c341054ac5d97a694770c20a545de6d7b18b51d39",
-    "name": "20261021092119_sad_human_fly"
+    bps: true,
+    folderMillis: 1792574479000,
+    hash: '05d1f919b7efd3dd10d41f3c341054ac5d97a694770c20a545de6d7b18b51d39',
+    name: '20261021092119_sad_human_fly',
   },
   {
-    "sql": [
-      "CREATE TABLE \"drop_studio\".\"accounts\" (\n\t\"id\" varchar(256) PRIMARY KEY,\n\t\"account_id\" text NOT NULL,\n\t\"provider_id\" text NOT NULL,\n\t\"user_id\" text NOT NULL,\n\t\"access_token\" text,\n\t\"refresh_token\" text,\n\t\"id_token\" text,\n\t\"access_token_expires_at\" timestamp,\n\t\"refresh_token_expires_at\" timestamp,\n\t\"scope\" text,\n\t\"password\" text,\n\t\"created_at\" timestamp NOT NULL,\n\t\"updated_at\" timestamp NOT NULL\n);\n",
-      "\nCREATE TABLE \"drop_studio\".\"sessions\" (\n\t\"id\" varchar(256) PRIMARY KEY,\n\t\"expires_at\" timestamp NOT NULL,\n\t\"token\" text NOT NULL UNIQUE,\n\t\"created_at\" timestamp NOT NULL,\n\t\"updated_at\" timestamp NOT NULL,\n\t\"ip_address\" text,\n\t\"user_agent\" text,\n\t\"user_id\" text NOT NULL\n);\n",
-      "\nCREATE TABLE \"drop_studio\".\"users\" (\n\t\"id\" varchar(256) PRIMARY KEY,\n\t\"name\" text NOT NULL,\n\t\"email\" text NOT NULL UNIQUE,\n\t\"email_verified\" boolean NOT NULL,\n\t\"image\" text,\n\t\"created_at\" timestamp NOT NULL,\n\t\"updated_at\" timestamp NOT NULL\n);\n",
-      "\nCREATE TABLE \"drop_studio\".\"verifications\" (\n\t\"id\" varchar(256) PRIMARY KEY,\n\t\"identifier\" text NOT NULL,\n\t\"value\" text NOT NULL,\n\t\"expires_at\" timestamp NOT NULL,\n\t\"created_at\" timestamp,\n\t\"updated_at\" timestamp\n);\n",
-      "\n-- Hand-added: collections made before sign-in existed have no owner, and nobody\n-- may see them now. Drop them so the owner column can be NOT NULL. Their\n-- published products stay in the shop (they live in \"products\").\nDELETE FROM \"drop_studio\".\"collections\";",
-      "\nALTER TABLE \"drop_studio\".\"collections\" ADD COLUMN \"owner_id\" varchar(256) NOT NULL;",
-      "\nCREATE INDEX \"collections_owner_created_idx\" ON \"drop_studio\".\"collections\" (\"owner_id\",\"created_at\");",
-      "\nALTER TABLE \"drop_studio\".\"accounts\" ADD CONSTRAINT \"accounts_user_id_users_id_fkey\" FOREIGN KEY (\"user_id\") REFERENCES \"drop_studio\".\"users\"(\"id\") ON DELETE CASCADE;",
-      "\nALTER TABLE \"drop_studio\".\"sessions\" ADD CONSTRAINT \"sessions_user_id_users_id_fkey\" FOREIGN KEY (\"user_id\") REFERENCES \"drop_studio\".\"users\"(\"id\") ON DELETE CASCADE;",
-      "\nALTER TABLE \"drop_studio\".\"collections\" ADD CONSTRAINT \"collections_owner_id_users_id_fkey\" FOREIGN KEY (\"owner_id\") REFERENCES \"drop_studio\".\"users\"(\"id\") ON DELETE CASCADE;"
+    sql: [
+      'CREATE TABLE "drop_studio"."accounts" (\n\t"id" varchar(256) PRIMARY KEY,\n\t"account_id" text NOT NULL,\n\t"provider_id" text NOT NULL,\n\t"user_id" text NOT NULL,\n\t"access_token" text,\n\t"refresh_token" text,\n\t"id_token" text,\n\t"access_token_expires_at" timestamp,\n\t"refresh_token_expires_at" timestamp,\n\t"scope" text,\n\t"password" text,\n\t"created_at" timestamp NOT NULL,\n\t"updated_at" timestamp NOT NULL\n);\n',
+      '\nCREATE TABLE "drop_studio"."sessions" (\n\t"id" varchar(256) PRIMARY KEY,\n\t"expires_at" timestamp NOT NULL,\n\t"token" text NOT NULL UNIQUE,\n\t"created_at" timestamp NOT NULL,\n\t"updated_at" timestamp NOT NULL,\n\t"ip_address" text,\n\t"user_agent" text,\n\t"user_id" text NOT NULL\n);\n',
+      '\nCREATE TABLE "drop_studio"."users" (\n\t"id" varchar(256) PRIMARY KEY,\n\t"name" text NOT NULL,\n\t"email" text NOT NULL UNIQUE,\n\t"email_verified" boolean NOT NULL,\n\t"image" text,\n\t"created_at" timestamp NOT NULL,\n\t"updated_at" timestamp NOT NULL\n);\n',
+      '\nCREATE TABLE "drop_studio"."verifications" (\n\t"id" varchar(256) PRIMARY KEY,\n\t"identifier" text NOT NULL,\n\t"value" text NOT NULL,\n\t"expires_at" timestamp NOT NULL,\n\t"created_at" timestamp,\n\t"updated_at" timestamp\n);\n',
+      '\n-- Hand-added: collections made before sign-in existed have no owner, and nobody\n-- may see them now. Drop them so the owner column can be NOT NULL. Their\n-- published products stay in the shop (they live in "products").\nDELETE FROM "drop_studio"."collections";',
+      '\nALTER TABLE "drop_studio"."collections" ADD COLUMN "owner_id" varchar(256) NOT NULL;',
+      '\nCREATE INDEX "collections_owner_created_idx" ON "drop_studio"."collections" ("owner_id","created_at");',
+      '\nALTER TABLE "drop_studio"."accounts" ADD CONSTRAINT "accounts_user_id_users_id_fkey" FOREIGN KEY ("user_id") REFERENCES "drop_studio"."users"("id") ON DELETE CASCADE;',
+      '\nALTER TABLE "drop_studio"."sessions" ADD CONSTRAINT "sessions_user_id_users_id_fkey" FOREIGN KEY ("user_id") REFERENCES "drop_studio"."users"("id") ON DELETE CASCADE;',
+      '\nALTER TABLE "drop_studio"."collections" ADD CONSTRAINT "collections_owner_id_users_id_fkey" FOREIGN KEY ("owner_id") REFERENCES "drop_studio"."users"("id") ON DELETE CASCADE;',
     ],
-    "bps": true,
-    "folderMillis": 1793478796000,
-    "hash": "0734ad40397c18945d9c41cc461d8017d6e3aa8f38bb9ccb357dafbd44ccfdc3",
-    "name": "20261031203316_goofy_jackal"
-  }
+    bps: true,
+    folderMillis: 1793478796000,
+    hash: '0734ad40397c18945d9c41cc461d8017d6e3aa8f38bb9ccb357dafbd44ccfdc3',
+    name: '20261031203316_goofy_jackal',
+  },
 ];

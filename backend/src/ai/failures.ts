@@ -52,3 +52,12 @@ export const AiCallLimitReached = defineFailure('ai.call_limit_reached', {
   remediation: 'Wait for the window to pass. The limit keeps one account from running up model cost.',
 });
 export type AiCallLimitReached = ReturnType<typeof AiCallLimitReached>;
+
+/** Every merchant together made too many model calls in the current window: the studio-wide cap said no, and no model was called. */
+export const AiStudioBusy = defineFailure('ai.studio_busy', {
+  status: 503,
+  data: z.object({ action: z.enum(AI_CALL_ACTIONS), retryAfterSeconds: z.number().int().positive() }),
+  message: 'The studio is busy. Try again in {retryAfterSeconds} seconds.',
+  remediation: 'Wait for the window to pass. The cap keeps the whole demo inside its model budget.',
+});
+export type AiStudioBusy = ReturnType<typeof AiStudioBusy>;

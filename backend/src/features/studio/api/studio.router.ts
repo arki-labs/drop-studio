@@ -2,7 +2,7 @@ import { isFailure } from '@arki/failure';
 import { errorMap, orThrowRpc } from '@arki/failure/orpc';
 
 import { aiCallLimiter } from '../../../ai/call-limit';
-import { AiCallLimitReached, AiGenerationFailed, AiProviderMissing } from '../../../ai/failures';
+import { AiCallLimitReached, AiGenerationFailed, AiProviderMissing, AiStudioBusy } from '../../../ai/failures';
 import { probeProvider } from '../../../ai/probe';
 import { aiSettings } from '../../../ai/settings';
 import { authedProcedure } from '../../../core/orpc';
@@ -10,12 +10,13 @@ import { CollectionAlreadyPublished, CollectionNotFound } from '../failures';
 import { generateCollection, suggestForBrief } from '../generate';
 import { briefInput, collectionIdInput, publishInput } from '../types';
 
-const aiErrors = errorMap(AiProviderMissing, AiGenerationFailed, AiCallLimitReached);
+const aiErrors = errorMap(AiProviderMissing, AiGenerationFailed, AiCallLimitReached, AiStudioBusy);
 
 /**
  * The merchant's studio. Every procedure needs a signed-in merchant, and each
  * one sees only that merchant's collections. The model calls (`suggest`,
- * `generate`) also spend from a per-account budget before they run.
+ * `generate`) also spend from a per-account and a studio-wide budget before
+ * they run.
  */
 export const studioRouter = {
   /**

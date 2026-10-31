@@ -8,6 +8,7 @@ import type { FakeOllama } from '../../ai/fake-ollama';
 import { AI_CALL_BUDGETS } from '../../ai/call-limit';
 import { startFakeOllama } from '../../ai/fake-ollama';
 import { appRouter, createRpcContext, getBootedApp } from '../../api';
+import { SIGN_UP_BUDGET } from '../../auth/unit';
 import { env } from '../../env';
 import { collectionIdFactory } from './ids';
 
@@ -140,7 +141,7 @@ describe('studio access', () => {
 
   it('refuses model calls past the budget, for that account only', async () => {
     const carol = await signedIn('carol@drop-studio.test');
-    const { limit } = AI_CALL_BUDGETS.suggest;
+    const { limit } = AI_CALL_BUDGETS.suggest.perAccount;
     for (let call = 0; call < limit; call++) {
       expect((await carol.studio.suggest({ brief: BRIEF })).suggestions.length).toBeGreaterThan(0);
     }
@@ -152,5 +153,25 @@ describe('studio access', () => {
 
     const dave = await signedIn('dave@drop-studio.test');
     expect((await dave.studio.suggest({ brief: BRIEF })).suggestions.length).toBeGreaterThan(0);
+  });
+
+  it('refuses sign-ups past the budget for one client address, so one person cannot mint accounts', async () => {
+    const { auth } = (await getBootedApp()).services;
+    const signUpFrom = (address: string, email: string) =>
+      auth.handler(
+        authRequest('/sign-up/email', {
+          headers: new Headers({ 'x-forwarded-for': address }),
+          body: { name: 'Minter', email, password: 'a long enough password' },
+        }),
+      );
+
+    for (let account = 0; account < SIGN_UP_BUDGET.limit; account++) {
+      expect((await signUpFrom('203.0.113.7', `minter-${String(account)}@drop-studio.test`)).status).toBe(200);
+    }
+    const refused = await signUpFrom('203.0.113.7', 'minter-extra@drop-studio.test');
+    expect(refused.status).toBe(429);
+    expect(refused.headers.get('retry-after')).toMatch(/^\d+$/);
+
+    expect((await signUpFrom('203.0.113.8', 'neighbour@drop-studio.test')).status).toBe(200);
   });
 });

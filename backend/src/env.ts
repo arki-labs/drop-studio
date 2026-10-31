@@ -24,6 +24,13 @@ export const env = defineEnv({
     APP_URL: z.url().default('http://localhost:3400'),
     /** Signs the session cookies. Production refuses to boot without 32+ characters. */
     AUTH_SECRET: z.string().min(1).optional(),
+    /**
+     * The one header your proxy sets to the client's address (`cf-connecting-ip`
+     * behind Cloudflare, `x-real-ip` behind Traefik). Sign-in limits count per
+     * address. Unset: `x-forwarded-for`, which a client can forge unless a
+     * proxy overwrites it.
+     */
+    CLIENT_IP_HEADER: z.string().min(1).optional(),
     /** Which model provider the studio calls. Local first: `openai` only when set. */
     LLM_PROVIDER: z.enum(AI_PROVIDERS).default('ollama'),
     /** Model id; defaults per provider (see `ai/providers.ts`). */
