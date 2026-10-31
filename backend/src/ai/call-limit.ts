@@ -8,6 +8,15 @@ export type CallBudget = { readonly limit: number; readonly windowSeconds: numbe
  * Two budgets per action. `perAccount` stops one merchant from running up the
  * bill. `global` caps every merchant together: sign-up is open, so one person
  * with many accounts would otherwise multiply the per-account budget.
+ *
+ * The global cap trades availability for a bounded model bill, on purpose.
+ * Someone with enough fake accounts can spend it, and then every merchant sees
+ * "the studio is busy" until the window ends: a denial of service, never a
+ * bigger bill. A public deploy should turn on email verification (or gate
+ * sign-up) so that is rarely worth trying. One client address can open
+ * `SIGN_UP_BUDGET.limit` accounts per hour; times `perAccount` that stays
+ * below `global`, so one address alone cannot spend the cap
+ * (`call-limit.test.ts` checks it).
  */
 export type ActionBudgets = { readonly perAccount: CallBudget; readonly global: CallBudget };
 
@@ -15,8 +24,8 @@ const HOUR = 60 * 60;
 
 /** The studio's budgets: drafting a collection costs more than a few suggestions. */
 export const AI_CALL_BUDGETS: Readonly<Record<AiCallAction, ActionBudgets>> = {
-  generate: { perAccount: { limit: 10, windowSeconds: HOUR }, global: { limit: 50, windowSeconds: HOUR } },
-  suggest: { perAccount: { limit: 30, windowSeconds: HOUR }, global: { limit: 100, windowSeconds: HOUR } },
+  generate: { perAccount: { limit: 5, windowSeconds: HOUR }, global: { limit: 30, windowSeconds: HOUR } },
+  suggest: { perAccount: { limit: 15, windowSeconds: HOUR }, global: { limit: 100, windowSeconds: HOUR } },
 };
 
 /** Above this many tracked windows, expired ones are dropped before a new one is added. */

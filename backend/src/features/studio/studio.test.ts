@@ -19,10 +19,11 @@ const BRIEF = 'Fathom Goods makes calm, useful things for a kitchen that faces t
  */
 describe('studio: brief to storefront', () => {
   // The studio needs a signed-in merchant: a real session through the real auth.
-  const client = (async () => {
-    const { headers } = await actingAs((await getBootedApp()).services.auth, { email: 'merchant@drop-studio.test' });
+  // One merchant per test, so no test spends another's model budget.
+  const merchant = async (email: string) => {
+    const { headers } = await actingAs((await getBootedApp()).services.auth, { email });
     return createRouterClient(appRouter, { context: await createRpcContext({ headers, visitorId: 'v_test' }) });
-  })();
+  };
   let ollama: FakeOllama | undefined;
 
   beforeAll(async () => {
@@ -35,7 +36,7 @@ describe('studio: brief to storefront', () => {
   });
 
   it('says so when no provider answers, and invents nothing', async () => {
-    const api = await client;
+    const api = await merchant('merchant-1@drop-studio.test');
     expect(await api.studio.provider()).toMatchObject({ ready: false, provider: 'ollama', problem: 'unreachable' });
     await expect(api.studio.generate({ brief: BRIEF })).rejects.toMatchObject({ code: 'ai.provider_missing' });
     expect(await api.studio.collections()).toEqual([]);
@@ -43,7 +44,7 @@ describe('studio: brief to storefront', () => {
 
   it('returns a failure when the model answers in the wrong shape, and stores no draft', async () => {
     ollama = await startFakeOllama({ port: FAKE_PORT });
-    const api = await client;
+    const api = await merchant('merchant-2@drop-studio.test');
     expect(await api.studio.provider()).toMatchObject({ ready: true });
     await expect(api.studio.generate({ brief: `${BRIEF} ${INVALID_MARKER}` })).rejects.toMatchObject({
       code: 'ai.generation_failed',
@@ -52,7 +53,7 @@ describe('studio: brief to storefront', () => {
   });
 
   it('drafts a collection, publishes the edited version once, and the shop lists it', async () => {
-    const api = await client;
+    const api = await merchant('merchant-3@drop-studio.test');
     const { collectionId } = await api.studio.generate({ brief: BRIEF });
     const draft = await api.studio.collection({ collectionId });
     expect(draft.status).toBe('draft');
@@ -72,7 +73,7 @@ describe('studio: brief to storefront', () => {
   });
 
   it('publishing the same names again never reuses a slug', async () => {
-    const api = await client;
+    const api = await merchant('merchant-4@drop-studio.test');
     const slugsOf = async () => {
       const { collectionId } = await api.studio.generate({ brief: BRIEF });
       const draft = await api.studio.collection({ collectionId });

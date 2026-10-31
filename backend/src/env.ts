@@ -26,9 +26,9 @@ export const env = defineEnv({
     AUTH_SECRET: z.string().min(1).optional(),
     /**
      * The one header your proxy sets to the client's address (`cf-connecting-ip`
-     * behind Cloudflare, `x-real-ip` behind Traefik). Sign-in limits count per
-     * address. Unset: `x-forwarded-for`, which a client can forge unless a
-     * proxy overwrites it.
+     * behind Cloudflare, `x-real-ip` behind Traefik). Sign-in and sign-up limits
+     * count per address. Required in production. Unset (local runs), every
+     * caller shares one budget (see `auth/handler.ts`).
      */
     CLIENT_IP_HEADER: z.string().min(1).optional(),
     /** Which model provider the studio calls. Local first: `openai` only when set. */

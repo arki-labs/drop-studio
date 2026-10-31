@@ -2,6 +2,7 @@ import type { PrincipalOf } from '@arki/auth';
 import type { AuthOf } from '@arki/auth/dot';
 import { auth } from '@arki/auth/dot';
 import { tanstackStart } from '@arki/auth/tanstack-start';
+import { invariant } from '@arki/failure';
 import { logTransport } from '@arki/mail';
 import { mail } from '@arki/mail/dot';
 
@@ -26,10 +27,10 @@ export const SIGN_UP_BUDGET = { limit: 5, windowSeconds: 60 * 60 } as const;
  * Rate limits are the engine's own, keyed by client address. Sign-in gets the
  * engine default (3 tries per 10 seconds); sign-up gets `SIGN_UP_BUDGET`
  * through a plugin rule, the engine's way to tighten one route. The address
- * comes from `CLIENT_IP_HEADER` when set, else from `x-forwarded-for` (in
- * development and tests with neither, every request counts as 127.0.0.1).
- * Behind a proxy, set `CLIENT_IP_HEADER` to the header the proxy writes, or
- * a client can pick a new address per request by forging the header.
+ * comes only from `CLIENT_IP_HEADER`, the header the proxy writes; production
+ * refuses to boot without it. Unset (local runs), `auth/handler.ts` drops the
+ * caller-set `x-forwarded-for` and every request counts as one address, so a
+ * forged header never buys a fresh budget.
  *
  * The counts live in memory, per process. That is right for this demo, which
  * runs as one process (PGlite allows one per data folder). A second replica
@@ -38,12 +39,19 @@ export const SIGN_UP_BUDGET = { limit: 5, windowSeconds: 60 * 60 } as const;
 export const authn = auth(authDefinition, {
   tables: authTables,
   rateLimit: { store: 'memory' },
-  runtime: () => ({
-    url: env.APP_URL,
-    secret: env.AUTH_SECRET,
-    production: env.NODE_ENV === 'production',
-    ...(env.CLIENT_IP_HEADER !== undefined && { clientIp: { header: env.CLIENT_IP_HEADER } }),
-  }),
+  runtime: () => {
+    const production = env.NODE_ENV === 'production';
+    invariant(
+      !production || env.CLIENT_IP_HEADER !== undefined,
+      'Set CLIENT_IP_HEADER to the header your proxy writes the client address to (x-real-ip behind Traefik). Without it every visitor shares one sign-up budget.',
+    );
+    return {
+      url: env.APP_URL,
+      secret: env.AUTH_SECRET,
+      production,
+      ...(env.CLIENT_IP_HEADER !== undefined && { clientIp: { header: env.CLIENT_IP_HEADER } }),
+    };
+  },
   plugins: [
     tanstackStart(),
     {

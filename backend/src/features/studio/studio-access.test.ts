@@ -7,9 +7,8 @@ import { orThrow } from '@arki/failure';
 import type { FakeOllama } from '../../ai/fake-ollama';
 import { AI_CALL_BUDGETS } from '../../ai/call-limit';
 import { startFakeOllama } from '../../ai/fake-ollama';
-import { appRouter, createRpcContext, getBootedApp } from '../../api';
-import { SIGN_UP_BUDGET } from '../../auth/unit';
-import { env } from '../../env';
+import { appRouter, createRpcContext, getBootedApp, handleAuthRequest } from '../../api';
+import { authRequest, cookiesFrom, signUpRequest } from '../../auth/test-requests';
 import { collectionIdFactory } from './ids';
 
 /** Matches `OLLAMA_BASE_URL` in vitest.config.ts. */
@@ -25,27 +24,6 @@ async function signedIn(email: string) {
   const { headers } = await actingAs((await getBootedApp()).services.auth, { email });
   return clientWith(headers);
 }
-
-/** What a browser sends to `/api/auth/*`: the auth checks the origin on every POST. */
-const authRequest = (path: string, init: { headers?: Headers; body?: unknown } = {}) => {
-  const headers = new Headers(init.headers);
-  headers.set('origin', env.APP_URL);
-  headers.set('content-type', 'application/json');
-  return new Request(new URL(`/api/auth${path}`, env.APP_URL), {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(init.body ?? {}),
-  });
-};
-
-/** The `Cookie` header a browser would send back after this response. */
-const cookiesFrom = (response: Response) =>
-  new Headers({
-    cookie: response.headers
-      .getSetCookie()
-      .map(cookie => cookie.split(';')[0])
-      .join('; '),
-  });
 
 /**
  * Who may use the studio. It drafts with a paid model and publishes to the
@@ -98,18 +76,13 @@ describe('studio access', () => {
   });
 
   it('accepts the session a merchant gets by signing up, and refuses it after sign-out', async () => {
-    const { auth } = (await getBootedApp()).services;
-    const signUp = await auth.handler(
-      authRequest('/sign-up/email', {
-        body: { name: 'Ada', email: 'ada@drop-studio.test', password: 'a long enough password' },
-      }),
-    );
+    const signUp = await handleAuthRequest(signUpRequest('ada@drop-studio.test'));
     expect(signUp.status).toBe(200);
     const session = cookiesFrom(signUp);
 
     expect(await (await clientWith(session)).studio.collections()).toEqual([]);
 
-    const signOut = await auth.handler(authRequest('/sign-out', { headers: session }));
+    const signOut = await handleAuthRequest(authRequest('/sign-out', { headers: session }));
     expect(signOut.status).toBe(200);
     await expect((await clientWith(session)).studio.collections()).rejects.toMatchObject({
       code: 'auth.unauthenticated',
@@ -153,25 +126,5 @@ describe('studio access', () => {
 
     const dave = await signedIn('dave@drop-studio.test');
     expect((await dave.studio.suggest({ brief: BRIEF })).suggestions.length).toBeGreaterThan(0);
-  });
-
-  it('refuses sign-ups past the budget for one client address, so one person cannot mint accounts', async () => {
-    const { auth } = (await getBootedApp()).services;
-    const signUpFrom = (address: string, email: string) =>
-      auth.handler(
-        authRequest('/sign-up/email', {
-          headers: new Headers({ 'x-forwarded-for': address }),
-          body: { name: 'Minter', email, password: 'a long enough password' },
-        }),
-      );
-
-    for (let account = 0; account < SIGN_UP_BUDGET.limit; account++) {
-      expect((await signUpFrom('203.0.113.7', `minter-${String(account)}@drop-studio.test`)).status).toBe(200);
-    }
-    const refused = await signUpFrom('203.0.113.7', 'minter-extra@drop-studio.test');
-    expect(refused.status).toBe(429);
-    expect(refused.headers.get('retry-after')).toMatch(/^\d+$/);
-
-    expect((await signUpFrom('203.0.113.8', 'neighbour@drop-studio.test')).status).toBe(200);
   });
 });

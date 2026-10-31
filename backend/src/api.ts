@@ -5,5 +5,6 @@ import { studioRouter } from './features/studio/api';
 export const appRouter = { catalog: catalogRouter, studio: studioRouter };
 export type AppRouter = typeof appRouter;
 
+export { handleAuthRequest } from './auth/handler';
 export { createRpcContext, getBootedApp } from './core/context';
 export type { CreateRpcContextInput, RpcContext } from './core/context';

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { createAiCallLimiter } from './call-limit';
+import { SIGN_UP_BUDGET } from '../auth/unit';
+import { AI_CALL_BUDGETS, createAiCallLimiter } from './call-limit';
 
 const budget = (limit: number) => ({ limit, windowSeconds: 60 });
 
@@ -10,6 +11,14 @@ const budget = (limit: number) => ({ limit, windowSeconds: 60 });
  * of the model.
  */
 describe('ai call limiter', () => {
+  it('keeps one address below the studio-wide cap: its accounts times their budget never reach it', () => {
+    for (const { perAccount, global } of Object.values(AI_CALL_BUDGETS)) {
+      expect(perAccount.windowSeconds).toBe(SIGN_UP_BUDGET.windowSeconds);
+      expect(global.windowSeconds).toBe(SIGN_UP_BUDGET.windowSeconds);
+      expect(SIGN_UP_BUDGET.limit * perAccount.limit).toBeLessThan(global.limit);
+    }
+  });
+
   it('lets a merchant back in once the window has passed, so a refusal is never permanent', () => {
     let now = 0;
     const limiter = createAiCallLimiter(
