@@ -1,14 +1,12 @@
 import { context, trace } from '@opentelemetry/api';
 
-import { composeRepos } from '@arki/dot/feature';
 import { orThrow } from '@arki/failure';
 import { once } from '@arki/ts';
 
 import type { Database } from '../db';
-import type { ProductRepository } from '../features/catalog/repository';
-import type { StudioRepository } from '../features/studio/repository';
 import { app } from '../app';
-import { features } from '../features';
+import { createProductRepository } from '../features/catalog/repository';
+import { createStudioRepository } from '../features/studio/repository';
 import { SYSTEM_VISITOR } from '../xray/types';
 import { withVisitor } from '../xray/visitor';
 
@@ -17,7 +15,7 @@ import { withVisitor } from '../xray/visitor';
  * The X-ray tracer provider must already be registered (see `xray/register.ts`
  * and `web/src/entry-server.ts`), otherwise the boot spans are lost.
  *
-ok * Boot runs as the `system` visitor with the triggering request's span removed
+ * Boot runs as the `system` visitor with the triggering request's span removed
  * from context: it is its own trace, not part of whichever request came first,
  * and every visitor may see it. (Replacing the whole context with
  * `ROOT_CONTEXT` instead stalls boot under vitest — unexplained, noted in
@@ -27,14 +25,12 @@ export const getBootedApp = once(() =>
   withVisitor(SYSTEM_VISITOR, () => orThrow(app.boot()), trace.deleteSpan(context.active())),
 );
 
-/**
- * Declared, not inferred from `features`: procedures reference this type, and
- * features reference procedures, so inferring it would be circular.
- */
-export type Repositories = {
-  readonly catalog: ProductRepository;
-  readonly studio: StudioRepository;
-};
+/** Every repository a procedure reads through `context.repo`, built once on the booted database. */
+function createRepositories(db: Database) {
+  return { catalog: createProductRepository(db), studio: createStudioRepository(db) } as const;
+}
+
+export type Repositories = ReturnType<typeof createRepositories>;
 
 export type RpcContext = {
   readonly db: Database;
@@ -48,7 +44,7 @@ export type CreateRpcContextInput = Pick<RpcContext, 'headers' | 'visitorId'>;
 
 const getRepositories = once(async (): Promise<Repositories> => {
   const booted = await getBootedApp();
-  return composeRepos(features, booted.services.db);
+  return createRepositories(booted.services.db);
 });
 
 /** Per-request oRPC context. Cheap: the expensive parts are memoized above. */

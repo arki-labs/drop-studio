@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 
 import type { DbServices, PgliteDbDotOptions } from '@arki/db/dot';
+import { db } from '@arki/db/dot';
 import { defineRelations } from '@arki/db/orm';
 
 import { env } from './env';
@@ -39,3 +40,6 @@ export function dbOptions(): PgliteDbDotOptions<typeof relations> {
   mkdirSync(path.dirname(dataDir), { recursive: true });
   return { driver: 'pglite', relations, logger: xraySqlLogger, dataDir };
 }
+
+/** The `@arki/db` DOT unit. It publishes `db`; a unit that needs it names `database.provides.db`. */
+export const database = db(dbOptions());

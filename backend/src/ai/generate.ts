@@ -1,8 +1,8 @@
 import { SpanStatusCode, trace } from '@opentelemetry/api';
 
 import type { z } from '@arki/contracts';
-import { createLLMProvider } from '@arki/ai';
-import { attempt, isFailure } from '@arki/failure';
+import { createLLMProvider, isProviderFailure } from '@arki/ai';
+import { isFailure } from '@arki/failure';
 
 import { env } from '../env';
 import { AiGenerationFailed } from './failures';
@@ -22,18 +22,18 @@ export type GenerateRequest<S extends z.ZodType> = {
   readonly signal?: AbortSignal;
 };
 
-function reasonOf(cause: unknown): string {
-  const text = cause instanceof Error ? cause.message : String(cause);
+function reasonOf(text: string): string {
   return text.length > MAX_REASON ? `${text.slice(0, MAX_REASON)}…` : text;
 }
 
 // #region generate-structured
 /**
  * One AI step: check the provider, ask for JSON in the schema's shape, and
- * parse the answer with that schema. `@arki/ai` throws when the model's JSON
- * does not pass the schema (or the call breaks); `attempt` turns that throw
- * into a returned `AiGenerationFailed`, so the caller must handle it and no
- * half-valid output ever reaches the database.
+ * parse the answer with that schema. `@arki/ai` returns a `ProviderFailure`
+ * when the model's JSON does not pass the schema (or the call breaks); it
+ * becomes a returned `AiGenerationFailed` carrying the failure's code and
+ * message, so the caller must handle it and no half-valid output ever
+ * reaches the database.
  */
 export async function generateStructured<S extends z.ZodType>(request: GenerateRequest<S>) {
   const ready = await probeProvider();
@@ -51,17 +51,18 @@ export async function generateStructured<S extends z.ZodType>(request: GenerateR
         temperature: 0.6,
         maxRetries: 0,
       });
-      const output = await attempt(
-        () =>
-          llm.generateStructuredData(request.prompt, request.schema, {
-            systemPrompt: request.system,
-            ...(request.signal ? { signal: request.signal } : {}),
-          }),
-        cause => AiGenerationFailed({ provider, model, reason: reasonOf(cause) }),
-      );
-      if (AiGenerationFailed.is(output)) span.setStatus({ code: SpanStatusCode.ERROR, message: output.message });
+      const answer = await llm.generateStructuredData(request.prompt, request.schema, {
+        systemPrompt: request.system,
+        ...(request.signal ? { signal: request.signal } : {}),
+      });
+      if (!isProviderFailure(answer)) {
+        span.end();
+        return answer;
+      }
+      const failed = AiGenerationFailed({ provider, model, reason: reasonOf(`${answer.code}: ${answer.message}`) });
+      span.setStatus({ code: SpanStatusCode.ERROR, message: failed.message });
       span.end();
-      return output;
+      return failed;
     },
   );
 }

@@ -1,10 +1,10 @@
-import { db, dbMigrations } from '@arki/db/dot';
+import { dbMigrations } from '@arki/db/dot';
 import { defineApp } from '@arki/dot';
 import { log } from '@arki/dot/log';
 import { asyncContext, fromEnv, stdout } from '@arki/log/node';
 
 import type { relations } from './db';
-import { dbOptions } from './db';
+import { database } from './db';
 import { migrations } from './db-migrations.generated';
 import { env } from './env';
 import { features } from './features';
@@ -27,7 +27,7 @@ export const app = defineApp(APP_NAME, { version: env.APP_VERSION })
       default: { level: 'info', channels: ['stdout'] },
     })),
   )
-  .infra(db(dbOptions()))
+  .infra(database)
   .infra(dbMigrations<typeof relations>({ migrations }))
   .features(features);
 
