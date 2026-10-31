@@ -1,6 +1,8 @@
 import { createRouterClient } from '@orpc/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { actingAs } from '@arki/auth/testing';
+
 import type { FakeOllama } from '../../ai/fake-ollama';
 import { INVALID_MARKER, startFakeOllama } from '../../ai/fake-ollama';
 import { appRouter, createRpcContext, getBootedApp } from '../../api';
@@ -16,10 +18,11 @@ const BRIEF = 'Fathom Goods makes calm, useful things for a kitchen that faces t
  * (in-memory) database. Only the model is fake, at its HTTP boundary.
  */
 describe('studio: brief to storefront', () => {
-  const client = (async () =>
-    createRouterClient(appRouter, {
-      context: await createRpcContext({ headers: new Headers(), visitorId: 'v_test' }),
-    }))();
+  // The studio needs a signed-in merchant: a real session through the real auth.
+  const client = (async () => {
+    const { headers } = await actingAs((await getBootedApp()).services.auth, { email: 'merchant@drop-studio.test' });
+    return createRouterClient(appRouter, { context: await createRpcContext({ headers, visitorId: 'v_test' }) });
+  })();
   let ollama: FakeOllama | undefined;
 
   beforeAll(async () => {

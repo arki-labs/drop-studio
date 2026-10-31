@@ -4,7 +4,7 @@ import { defineFailure } from '@arki/failure';
 import { AI_PROVIDERS } from './providers';
 
 /**
- * The two expected ways an AI step can fail. They are returned, never
+ * The expected ways an AI step can fail. They are returned, never
  * thrown, and the browser revives them from the oRPC error (`reviveRpcError`)
  * to pick the screen: set up a provider, or retry.
  *
@@ -35,3 +35,20 @@ export const AiGenerationFailed = defineFailure('ai.generation_failed', {
   remediation: 'Try again. A small local model sometimes answers in the wrong shape.',
 });
 export type AiGenerationFailed = ReturnType<typeof AiGenerationFailed>;
+
+/** The studio actions that call a model, each with its own per-account budget (`ai/call-limit.ts`). */
+export const AI_CALL_ACTIONS = ['generate', 'suggest'] as const;
+export type AiCallAction = (typeof AI_CALL_ACTIONS)[number];
+
+/** One account made too many model calls in the current window: the cost guard said no, and no model was called. */
+export const AiCallLimitReached = defineFailure('ai.call_limit_reached', {
+  status: 429,
+  data: z.object({
+    action: z.enum(AI_CALL_ACTIONS),
+    limit: z.number().int().positive(),
+    retryAfterSeconds: z.number().int().positive(),
+  }),
+  message: 'You reached the limit of {limit} {action} calls for now. Try again in {retryAfterSeconds} seconds.',
+  remediation: 'Wait for the window to pass. The limit keeps one account from running up model cost.',
+});
+export type AiCallLimitReached = ReturnType<typeof AiCallLimitReached>;

@@ -20,6 +20,10 @@ export const env = defineEnv({
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
     PGLITE_DATA_DIR: z.string().min(1).default('./.local/db'),
     APP_VERSION: z.string().min(1).default('0.0.0'),
+    /** The address people open the app at. Sign-in accepts requests from this origin only. */
+    APP_URL: z.url().default('http://localhost:3400'),
+    /** Signs the session cookies. Production refuses to boot without 32+ characters. */
+    AUTH_SECRET: z.string().min(1).optional(),
     /** Which model provider the studio calls. Local first: `openai` only when set. */
     LLM_PROVIDER: z.enum(AI_PROVIDERS).default('ollama'),
     /** Model id; defaults per provider (see `ai/providers.ts`). */

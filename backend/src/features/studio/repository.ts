@@ -1,6 +1,6 @@
 import { SpanStatusCode, trace } from '@opentelemetry/api';
 
-import { desc, eq, like, or } from '@arki/db/orm';
+import { and, desc, eq, like, or } from '@arki/db/orm';
 import { isFailure, orThrow } from '@arki/failure';
 
 import type { Database } from '../../db';
@@ -14,6 +14,9 @@ import { collectionIdFactory } from './ids';
 import { Collection } from './schema';
 
 const tracer = trace.getTracer('@drop-studio/backend');
+
+/** The user a collection belongs to, typed from the `owner_id` column. */
+type OwnerId = CollectionModel['ownerId'];
 
 /** Stock a freshly published product starts with; the merchant restocks later (Phase 2). */
 const LAUNCH_STOCK = 20;
@@ -43,11 +46,18 @@ export function uniqueSlugs(names: readonly string[], taken: ReadonlySet<string>
   });
 }
 
-/** Collections: drafts the studio generated, and publishing them to the catalog. */
+/**
+ * Collections: drafts the studio generated, and publishing them to the catalog.
+ *
+ * Every read and write takes the owner and matches on it. Someone else's
+ * collection answers exactly like a missing one (`CollectionNotFound`), so a
+ * guessed id never reveals that the collection exists.
+ */
 export class StudioRepository {
   constructor(private readonly db: Database) {}
 
   async createDraft(input: {
+    ownerId: OwnerId;
     brief: string;
     generated: GeneratedCollection;
     provider: string;
@@ -59,6 +69,7 @@ export class StudioRepository {
       .insert(Collection)
       .values({
         id,
+        ownerId: input.ownerId,
         brief: input.brief,
         title: input.generated.title,
         products: input.generated.products,
@@ -70,13 +81,19 @@ export class StudioRepository {
     return row;
   }
 
-  async find(id: CollectionId): Promise<CollectionModel | CollectionNotFound> {
-    const row = await this.db.query.Collection.findFirst({ where: { id } });
+  async find(id: CollectionId, ownerId: OwnerId): Promise<CollectionModel | CollectionNotFound> {
+    const row = await this.db.query.Collection.findFirst({ where: { id, ownerId } });
     return row ?? CollectionNotFound({ collectionId: id });
   }
 
-  async list(limit = 10): Promise<CollectionModel[]> {
-    return this.db.select().from(Collection).orderBy(desc(Collection.createdAt)).limit(limit);
+  /** The owner's latest collections, newest first, with only what the list shows. */
+  async list(ownerId: OwnerId, limit = 10) {
+    return this.db
+      .select({ id: Collection.id, title: Collection.title, status: Collection.status })
+      .from(Collection)
+      .where(eq(Collection.ownerId, ownerId))
+      .orderBy(desc(Collection.createdAt))
+      .limit(limit);
   }
 
   // #region publish
@@ -87,6 +104,7 @@ export class StudioRepository {
    */
   publish(
     id: CollectionId,
+    ownerId: OwnerId,
     products: readonly DraftProduct[],
   ): Promise<PublishedCollection | CollectionNotFound | CollectionAlreadyPublished> {
     return tracer.startActiveSpan(
@@ -94,7 +112,7 @@ export class StudioRepository {
       { attributes: { 'studio.products': products.length } },
       async span => {
         const result = await this.db.transaction(async tx => {
-          const collection = await tx.query.Collection.findFirst({ where: { id } });
+          const collection = await tx.query.Collection.findFirst({ where: { id, ownerId } });
           if (!collection) return CollectionNotFound({ collectionId: id });
           if (collection.status === 'published') return CollectionAlreadyPublished({ collectionId: id });
 
@@ -119,7 +137,7 @@ export class StudioRepository {
           await tx
             .update(Collection)
             .set({ status: 'published', products: [...products], publishedAt: new Date() })
-            .where(eq(Collection.id, id));
+            .where(and(eq(Collection.id, id), eq(Collection.ownerId, ownerId)));
           return { collectionId: id, slugs };
         });
         if (isFailure(result)) span.setStatus({ code: SpanStatusCode.ERROR, message: result.message });

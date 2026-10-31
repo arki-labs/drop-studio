@@ -3,6 +3,7 @@ import { context, trace } from '@opentelemetry/api';
 import { orThrow } from '@arki/failure';
 import { once } from '@arki/ts';
 
+import type { Principal } from '../auth/unit';
 import type { Database } from '../db';
 import { app } from '../app';
 import { createProductRepository } from '../features/catalog/repository';
@@ -38,6 +39,8 @@ export type RpcContext = {
   /** Anonymous visitor id from the `ds_visitor` cookie; Phase 2 turns it into a sandbox key. */
   readonly visitorId: string;
   readonly headers: Headers;
+  /** Who is calling: the signed-in merchant, or `null` for a guest. Read once per request from the session cookie. */
+  readonly principal: Principal | null;
 };
 
 export type CreateRpcContextInput = Pick<RpcContext, 'headers' | 'visitorId'>;
@@ -47,8 +50,9 @@ const getRepositories = once(async (): Promise<Repositories> => {
   return createRepositories(booted.services.db);
 });
 
-/** Per-request oRPC context. Cheap: the expensive parts are memoized above. */
+/** Per-request oRPC context: the memoized parts above, plus one session lookup for the principal. */
 export async function createRpcContext(input: CreateRpcContextInput): Promise<RpcContext> {
   const [booted, repo] = await Promise.all([getBootedApp(), getRepositories()]);
-  return { db: booted.services.db, repo, visitorId: input.visitorId, headers: input.headers };
+  const principal = await booted.services.auth.principal(input.headers);
+  return { db: booted.services.db, repo, visitorId: input.visitorId, headers: input.headers, principal };
 }

@@ -1,6 +1,9 @@
 import { SpanKind, SpanStatusCode, trace } from '@opentelemetry/api';
 import { ORPCError, os } from '@orpc/server';
 
+import { AUTH_FAILURES, authed } from '@arki/auth';
+import { step } from '@arki/dot/orpc';
+import { errorMap } from '@arki/failure/orpc';
 import { getLogger } from '@arki/log';
 
 import type { RpcContext } from './context';
@@ -63,3 +66,10 @@ const errorMiddleware = o.middleware(async ({ next, path }) => {
 });
 
 export const publicProcedure = o.use(tracingMiddleware).use(errorMiddleware);
+
+/**
+ * Signed-in callers only. A guest (or an expired session) gets
+ * `auth.unauthenticated` (401) before the handler runs; inside the handler
+ * `context.principal` is never null.
+ */
+export const authedProcedure = publicProcedure.errors(errorMap(...AUTH_FAILURES)).use(step(authed));
