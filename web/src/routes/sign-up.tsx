@@ -10,10 +10,10 @@ import { Button } from '@arki/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@arki/ui/card';
 import { Input } from '@arki/ui/input';
 import { Label } from '@arki/ui/label';
+import { authSearchSchema, DEFAULT_AFTER_SIGN_IN } from '@drop-studio/backend/auth/redirect';
 
 import { site } from '~/config';
 import { authClient } from '~/lib/auth/client';
-import { authSearchSchema, DEFAULT_AFTER_SIGN_IN } from '~/lib/auth/redirect';
 import { getSessionFn } from '~/lib/auth/session';
 
 /** The same rules the server applies, checked before the request so the merchant sees them at once. */

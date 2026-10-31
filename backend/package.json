@@ -8,6 +8,7 @@
     "./api": "./src/api.ts",
     "./app": "./src/app.ts",
     "./auth/definition": "./src/auth/definition.ts",
+    "./auth/redirect": "./src/auth/redirect.ts",
     "./env": "./src/env.ts",
     "./xray": "./src/xray/index.ts",
     "./xray/register": "./src/xray/register.ts",
