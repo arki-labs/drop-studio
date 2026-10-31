@@ -21,7 +21,15 @@ function app(port: number, name: string, env: Record<string, string>) {
     port,
     reuseExistingServer: false,
     timeout: 60_000,
-    env: { PORT: String(port), PGLITE_DATA_DIR: `.local/e2e/${name}`, LLM_PROVIDER: 'ollama', ...env },
+    env: {
+      PORT: String(port),
+      PGLITE_DATA_DIR: `.local/e2e/${name}`,
+      LLM_PROVIDER: 'ollama',
+      APP_URL: `http://127.0.0.1:${String(port)}`,
+      AUTH_SECRET: 'e2e-only-secret-that-is-at-least-32-characters',
+      CLIENT_IP_HEADER: 'x-real-ip',
+      ...env,
+    },
   };
 }
 
@@ -46,7 +54,7 @@ export default defineConfig({
   projects: [
     {
       name: 'fake-provider',
-      testMatch: /j1-brief-to-storefront|j2-xray/,
+      testMatch: /j1-brief-to-storefront|j2-xray|j4-sign-in/,
       use: { baseURL: `http://127.0.0.1:${PORTS.fake}` },
     },
     { name: 'no-provider', testMatch: /j3-provider-missing/, use: { baseURL: `http://127.0.0.1:${PORTS.noProvider}` } },

@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-import { BRIEF } from './studio';
+import { BRIEF, signUp } from './studio';
 
 /** J2: every AI call shows in the X-ray with its provider, model, tokens and cost. */
 test('a suggestion runs on the server and the X-ray shows the AI call with its cost', async ({ page }) => {
+  await signUp(page);
   await page.goto('/studio');
   await page.getByRole('textbox', { name: 'Brand brief' }).fill(BRIEF);
   await page.getByRole('button', { name: 'Suggest ideas' }).click();

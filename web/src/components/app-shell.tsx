@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 
 import { Button } from '@arki/ui/button';
 import { cn } from '@arki/ui/cn';
 
 import { site } from '~/config';
+import { sessionQueryOptions } from '~/lib/auth/session';
 import { useXray } from './xray/xray-provider';
 import { XrayRail } from './xray/xray-rail';
 
@@ -28,6 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <nav className="flex items-center gap-1 text-sm">
               <NavLink to="/shop">Shop</NavLink>
               <NavLink to="/studio">Studio</NavLink>
+              <SessionLink />
               <Button
                 variant={xray.open ? 'secondary' : 'ghost'}
                 size="sm"
@@ -63,10 +66,30 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function NavLink({ to, children }: { to: '/shop' | '/studio'; children: ReactNode }) {
+/** Sign in when signed out; sign out (with the account in its tooltip) when signed in. */
+function SessionLink() {
+  const session = useSuspenseQuery(sessionQueryOptions());
+  if (!session.data) return <NavLink to="/sign-in">Sign in</NavLink>;
+  return (
+    <NavLink to="/sign-out" title={`Signed in as ${session.data.email}`}>
+      Sign out
+    </NavLink>
+  );
+}
+
+function NavLink({
+  to,
+  title,
+  children,
+}: {
+  to: '/shop' | '/studio' | '/sign-in' | '/sign-out';
+  title?: string;
+  children: ReactNode;
+}) {
   return (
     <Link
       to={to}
+      title={title}
       className="rounded-md px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground"
       activeProps={{ className: 'text-foreground' }}
     >

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { z } from 'zod';
 
-import { BRIEF, editAndPublish, generateDraft } from './studio';
+import { BRIEF, editAndPublish, generateDraft, signUp } from './studio';
 
 const OLLAMA = process.env.OLLAMA_BASE_URL ?? 'http://127.0.0.1:11434';
 const MODEL = process.env.LLM_MODEL ?? 'gemma4:latest';
@@ -20,6 +20,7 @@ async function modelInstalled(): Promise<boolean> {
 
 /** J1 against the real local model. Slow; run with E2E_LIVE_LLM=1. */
 test('J1 on the real local model', async ({ page }) => {
+  await signUp(page);
   test.skip(!(await modelInstalled()), `needs Ollama at ${OLLAMA} with ${MODEL} installed (ollama pull ${MODEL})`);
   test.setTimeout(300_000);
 

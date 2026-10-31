@@ -10,10 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as SignOutRouteImport } from './routes/sign-out'
+import { Route as SignUpRouteImport } from './routes/sign-up'
+import { Route as StudioRouteRouteImport } from './routes/studio/route'
 import { Route as ShopIndexRouteImport } from './routes/shop/index'
 import { Route as ShopSlugRouteImport } from './routes/shop/$slug'
 import { Route as StudioIndexRouteImport } from './routes/studio/index'
 import { Route as StudioCollectionIdRouteImport } from './routes/studio/$collectionId'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
 import { Route as ApiOrpcSplatRouteImport } from './routes/api/orpc.$'
 import { Route as ApiXrayClearRouteImport } from './routes/api/xray/clear'
 import { Route as ApiXrayStreamRouteImport } from './routes/api/xray/stream'
@@ -21,6 +26,26 @@ import { Route as ApiXrayStreamRouteImport } from './routes/api/xray/stream'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignOutRoute = SignOutRouteImport.update({
+  id: '/sign-out',
+  path: '/sign-out',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignUpRoute = SignUpRouteImport.update({
+  id: '/sign-up',
+  path: '/sign-up',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudioRouteRoute = StudioRouteRouteImport.update({
+  id: '/studio',
+  path: '/studio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopIndexRoute = ShopIndexRouteImport.update({
@@ -34,13 +59,18 @@ const ShopSlugRoute = ShopSlugRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const StudioIndexRoute = StudioIndexRouteImport.update({
-  id: '/studio/',
-  path: '/studio/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => StudioRouteRoute,
 } as any)
 const StudioCollectionIdRoute = StudioCollectionIdRouteImport.update({
-  id: '/studio/$collectionId',
-  path: '/studio/$collectionId',
+  id: '/$collectionId',
+  path: '/$collectionId',
+  getParentRoute: () => StudioRouteRoute,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiOrpcSplatRoute = ApiOrpcSplatRouteImport.update({
@@ -61,20 +91,29 @@ const ApiXrayStreamRoute = ApiXrayStreamRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/studio': typeof StudioRouteRouteWithChildren
+  '/sign-in': typeof SignInRoute
+  '/sign-out': typeof SignOutRoute
+  '/sign-up': typeof SignUpRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/studio/$collectionId': typeof StudioCollectionIdRoute
   '/shop/': typeof ShopIndexRoute
   '/studio/': typeof StudioIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/orpc/$': typeof ApiOrpcSplatRoute
   '/api/xray/clear': typeof ApiXrayClearRoute
   '/api/xray/stream': typeof ApiXrayStreamRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/sign-in': typeof SignInRoute
+  '/sign-out': typeof SignOutRoute
+  '/sign-up': typeof SignUpRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/studio/$collectionId': typeof StudioCollectionIdRoute
   '/shop': typeof ShopIndexRoute
   '/studio': typeof StudioIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/orpc/$': typeof ApiOrpcSplatRoute
   '/api/xray/clear': typeof ApiXrayClearRoute
   '/api/xray/stream': typeof ApiXrayStreamRoute
@@ -82,10 +121,15 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/studio': typeof StudioRouteRouteWithChildren
+  '/sign-in': typeof SignInRoute
+  '/sign-out': typeof SignOutRoute
+  '/sign-up': typeof SignUpRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/studio/$collectionId': typeof StudioCollectionIdRoute
   '/shop/': typeof ShopIndexRoute
   '/studio/': typeof StudioIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/orpc/$': typeof ApiOrpcSplatRoute
   '/api/xray/clear': typeof ApiXrayClearRoute
   '/api/xray/stream': typeof ApiXrayStreamRoute
@@ -94,30 +138,44 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/studio'
+    | '/sign-in'
+    | '/sign-out'
+    | '/sign-up'
     | '/shop/$slug'
     | '/studio/$collectionId'
     | '/shop/'
     | '/studio/'
+    | '/api/auth/$'
     | '/api/orpc/$'
     | '/api/xray/clear'
     | '/api/xray/stream'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/sign-in'
+    | '/sign-out'
+    | '/sign-up'
     | '/shop/$slug'
     | '/studio/$collectionId'
     | '/shop'
     | '/studio'
+    | '/api/auth/$'
     | '/api/orpc/$'
     | '/api/xray/clear'
     | '/api/xray/stream'
   id:
     | '__root__'
     | '/'
+    | '/studio'
+    | '/sign-in'
+    | '/sign-out'
+    | '/sign-up'
     | '/shop/$slug'
     | '/studio/$collectionId'
     | '/shop/'
     | '/studio/'
+    | '/api/auth/$'
     | '/api/orpc/$'
     | '/api/xray/clear'
     | '/api/xray/stream'
@@ -125,10 +183,13 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  StudioRouteRoute: typeof StudioRouteRouteWithChildren
+  SignInRoute: typeof SignInRoute
+  SignOutRoute: typeof SignOutRoute
+  SignUpRoute: typeof SignUpRoute
   ShopSlugRoute: typeof ShopSlugRoute
-  StudioCollectionIdRoute: typeof StudioCollectionIdRoute
   ShopIndexRoute: typeof ShopIndexRoute
-  StudioIndexRoute: typeof StudioIndexRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiOrpcSplatRoute: typeof ApiOrpcSplatRoute
   ApiXrayClearRoute: typeof ApiXrayClearRoute
   ApiXrayStreamRoute: typeof ApiXrayStreamRoute
@@ -141,6 +202,34 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-out': {
+      id: '/sign-out'
+      path: '/sign-out'
+      fullPath: '/sign-out'
+      preLoaderRoute: typeof SignOutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-up': {
+      id: '/sign-up'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof SignUpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/studio': {
+      id: '/studio'
+      path: '/studio'
+      fullPath: '/studio'
+      preLoaderRoute: typeof StudioRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop/': {
@@ -159,16 +248,23 @@ declare module '@tanstack/react-router' {
     }
     '/studio/': {
       id: '/studio/'
-      path: '/studio'
+      path: '/'
       fullPath: '/studio/'
       preLoaderRoute: typeof StudioIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof StudioRouteRoute
     }
     '/studio/$collectionId': {
       id: '/studio/$collectionId'
-      path: '/studio/$collectionId'
+      path: '/$collectionId'
       fullPath: '/studio/$collectionId'
       preLoaderRoute: typeof StudioCollectionIdRouteImport
+      parentRoute: typeof StudioRouteRoute
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/orpc/$': {
@@ -195,12 +291,29 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface StudioRouteRouteChildren {
+  StudioCollectionIdRoute: typeof StudioCollectionIdRoute
+  StudioIndexRoute: typeof StudioIndexRoute
+}
+
+const StudioRouteRouteChildren: StudioRouteRouteChildren = {
+  StudioCollectionIdRoute: StudioCollectionIdRoute,
+  StudioIndexRoute: StudioIndexRoute,
+}
+
+const StudioRouteRouteWithChildren = StudioRouteRoute._addFileChildren(
+  StudioRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  StudioRouteRoute: StudioRouteRouteWithChildren,
+  SignInRoute: SignInRoute,
+  SignOutRoute: SignOutRoute,
+  SignUpRoute: SignUpRoute,
   ShopSlugRoute: ShopSlugRoute,
-  StudioCollectionIdRoute: StudioCollectionIdRoute,
   ShopIndexRoute: ShopIndexRoute,
-  StudioIndexRoute: StudioIndexRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiOrpcSplatRoute: ApiOrpcSplatRoute,
   ApiXrayClearRoute: ApiXrayClearRoute,
   ApiXrayStreamRoute: ApiXrayStreamRoute,

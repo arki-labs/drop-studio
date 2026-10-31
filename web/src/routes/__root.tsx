@@ -10,9 +10,12 @@ import { AppShell } from '~/components/app-shell';
 import { NotFound } from '~/components/route-error';
 import { XrayProvider } from '~/components/xray/xray-provider';
 import { site } from '~/config';
+import { sessionQueryOptions } from '~/lib/auth/session';
 import appCss from '~/styles/global.css?url';
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // The header shows who is signed in; reading it here puts it in the server render.
+  loader: ({ context }) => context.queryClient.query(sessionQueryOptions()),
   head: () => ({
     meta: [
       { charSet: 'utf8' },

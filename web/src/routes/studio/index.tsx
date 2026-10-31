@@ -168,6 +168,26 @@ function BriefForm({ provider, model }: { provider: string; model: string }) {
         </Alert>
       )}
 
+      {generateFailure?.code === 'ai.call_limit_reached' && (
+        <Alert variant="destructive">
+          <AlertTitle>That is enough drafts for now</AlertTitle>
+          <AlertDescription>
+            <p>{generateFailure.message}</p>
+            <p>Each account has a budget of model calls, so no one can run up the bill. Nothing was saved.</p>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {generateFailure?.code === 'ai.studio_busy' && (
+        <Alert variant="destructive">
+          <AlertTitle>The studio is busy</AlertTitle>
+          <AlertDescription>
+            <p>{generateFailure.message}</p>
+            <p>The demo caps model calls for everyone together, to stay inside its budget. Nothing was saved.</p>
+          </AlertDescription>
+        </Alert>
+      )}
+
       {suggestFailure && (
         <p role="alert" className="text-sm text-destructive">
           No ideas this time: {suggestFailure.message}

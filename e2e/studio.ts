@@ -4,6 +4,26 @@ import { expect } from '@playwright/test';
 export const BRIEF =
   'Fathom Goods makes calm, useful things for a kitchen that faces the sea. This autumn: harbour lights, warm wool, slow mornings.';
 
+/** A password long enough for the auth's minimum. */
+export const PASSWORD = 'a long enough password';
+
+/**
+ * Open the studio as a guest, get sent to sign-in, create a fresh account, and
+ * land back in the studio. Returns the new account's email.
+ */
+export async function signUp(page: Page): Promise<string> {
+  const email = `merchant-${Date.now().toString(36)}@drop-studio.test`;
+  await page.goto('/studio');
+  await expect(page).toHaveURL(/\/sign-in\?redirect=/);
+  await page.getByRole('link', { name: 'Create an account' }).click();
+  await page.getByLabel('Name').fill('Merchant');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page).toHaveURL(/\/studio\/?$/);
+  return email;
+}
+
 /** Write the brief, generate, and land on the draft editor. */
 export async function generateDraft(page: Page, brief: string, timeout = 60_000): Promise<void> {
   await page.goto('/studio');
