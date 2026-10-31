@@ -19,7 +19,7 @@
     },
     "@arki/dot": {
       "path": "dot",
-      "version": "0.7.0"
+      "version": null
     },
     "@arki/env": {
       "path": "env",
