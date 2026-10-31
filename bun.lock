@@ -29,12 +29,14 @@
       "version": "0.0.0",
       "dependencies": {
         "@arki/ai": "link:@arki/ai",
+        "@arki/auth": "link:@arki/auth",
         "@arki/contracts": "link:@arki/contracts",
         "@arki/db": "link:@arki/db",
         "@arki/dot": "link:@arki/dot",
         "@arki/env": "link:@arki/env",
         "@arki/failure": "link:@arki/failure",
         "@arki/log": "link:@arki/log",
+        "@arki/mail": "link:@arki/mail",
         "@arki/ts": "link:@arki/ts",
         "@electric-sql/pglite": "^0.4.6",
         "@opentelemetry/api": "^1.9.1",
@@ -56,7 +58,9 @@
       "name": "@drop-studio/web",
       "version": "0.0.0",
       "dependencies": {
+        "@arki/auth": "link:@arki/auth",
         "@arki/failure": "link:@arki/failure",
+        "@arki/icons": "link:@arki/icons",
         "@arki/ui": "link:@arki/ui",
         "@drop-studio/backend": "workspace:*",
         "@fontsource-variable/fraunces": "^5.3.0",
@@ -92,6 +96,8 @@
   "packages": {
     "@arki/ai": ["@arki/ai@link:@arki/ai", {}],
 
+    "@arki/auth": ["@arki/auth@link:@arki/auth", {}],
+
     "@arki/contracts": ["@arki/contracts@link:@arki/contracts", {}],
 
     "@arki/db": ["@arki/db@link:@arki/db", {}],
@@ -102,7 +108,11 @@
 
     "@arki/failure": ["@arki/failure@link:@arki/failure", {}],
 
+    "@arki/icons": ["@arki/icons@link:@arki/icons", {}],
+
     "@arki/log": ["@arki/log@link:@arki/log", {}],
+
+    "@arki/mail": ["@arki/mail@link:@arki/mail", {}],
 
     "@arki/ts": ["@arki/ts@link:@arki/ts", {}],
 

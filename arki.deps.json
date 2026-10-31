@@ -5,6 +5,10 @@
       "path": "ai",
       "version": null
     },
+    "@arki/auth": {
+      "path": "auth",
+      "version": null
+    },
     "@arki/cli": {
       "path": "cli",
       "version": null
@@ -36,6 +40,10 @@
     "@arki/log": {
       "path": "log",
       "version": "0.4.0"
+    },
+    "@arki/mail": {
+      "path": "mail",
+      "version": null
     },
     "@arki/ts": {
       "path": "ts",
