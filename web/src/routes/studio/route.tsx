@@ -11,10 +11,10 @@ import { getSessionFn } from '~/lib/auth/session';
  */
 export const Route = createFileRoute('/studio')({
   beforeLoad: async ({ location }): Promise<void> => {
-    // `href`, not `to` + `search`: a typed search does not fit `createRequireAuth`'s
-    // redirect type under `exactOptionalPropertyTypes` (docs/lib-gaps.md).
+    // `location.href` is this page's path and query; the sign-in search keeps it
+    // only when it is a page on this site (`authSearchSchema`).
     const requireAuth = createRequireAuth(getSessionFn, () =>
-      redirect({ href: `/sign-in?${new URLSearchParams({ redirect: location.href }).toString()}` }),
+      redirect({ to: '/sign-in', search: { redirect: location.href } }),
     );
     await requireAuth();
   },
