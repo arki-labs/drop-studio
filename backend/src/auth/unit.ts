@@ -29,9 +29,10 @@ export const SIGN_UP_BUDGET = { limit: 5, windowSeconds: 60 * 60 } as const;
  * through a plugin rule, the engine's way to tighten one route. The address
  * comes only from `CLIENT_IP_HEADER`, the header the proxy writes; production
  * refuses to boot without it (behind the proxy, the socket is the proxy, so
- * every visitor would share one budget). Unset (local runs), `@arki/auth`
- * trusts no request header and keys on the socket address, so a forged
- * `x-forwarded-for` never buys a fresh budget.
+ * every visitor would share one budget; `@arki/auth` itself refuses it with
+ * ARKI_AUTH_E009). Unset (local runs), `@arki/auth` trusts no request header
+ * and keys on the socket address, else the target account, else one shared
+ * key for sign-up, so a forged `x-forwarded-for` never buys a fresh budget.
  *
  * The counts live in memory, per process. That is right for this demo, which
  * runs as one process (PGlite allows one per data folder). A second replica
