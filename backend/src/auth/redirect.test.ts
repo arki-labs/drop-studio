@@ -16,6 +16,9 @@ describe('sign-in redirect', () => {
     ['protocol-relative', '//evil.com'],
     ['absolute URL', 'https://evil.com'],
     ['script URL', 'javascript:alert(1)'],
+    ['dot segment before the host', '/.//evil.com'],
+    ['dot-dot segment before the host', '/..//evil.com'],
+    ['this origin with a double slash path', 'https://drop-studio.invalid//evil.com'],
   ])('drops a redirect to another host: %s', (_label, redirect) => {
     expect(redirectOf(redirect)).toBeUndefined();
   });
