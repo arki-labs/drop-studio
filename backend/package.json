@@ -10,6 +10,7 @@
     "./auth/definition": "./src/auth/definition.ts",
     "./auth/redirect": "./src/auth/redirect.ts",
     "./env": "./src/env.ts",
+    "./studio/ids": "./src/features/studio/ids.ts",
     "./xray": "./src/xray/index.ts",
     "./xray/register": "./src/xray/register.ts",
     "./xray/types": "./src/xray/types.ts",

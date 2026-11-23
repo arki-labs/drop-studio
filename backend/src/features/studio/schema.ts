@@ -1,9 +1,10 @@
+import { idColumns } from '@arki/db/id';
 import { index, jsonb, text, timestamp } from '@arki/db/pg';
 
 import type { DraftProduct } from './types';
 import { schema } from '../_schema';
 import { userForeignKeys } from '../../auth/schema';
-import { collectionIdFactory } from './ids';
+import { collectionIdKind } from './ids';
 import { COLLECTION_STATUSES } from './types';
 
 export const collectionStatusEnum = schema.enum('collection_status', COLLECTION_STATUSES);
@@ -19,7 +20,7 @@ export const collectionStatusEnum = schema.enum('collection_status', COLLECTION_
 export const Collection = schema.table(
   'collections',
   {
-    id: collectionIdFactory.primaryColumn(),
+    id: idColumns(collectionIdKind).primaryColumn(),
     ownerId: userForeignKeys.required('owner_id', { onDelete: 'cascade' }),
     brief: text('brief').notNull(),
     title: text('title').notNull(),

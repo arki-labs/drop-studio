@@ -2,7 +2,7 @@ import { z } from '@arki/contracts';
 
 import type { Collection } from './schema';
 import { productCategorySchema } from '../catalog/types';
-import { collectionIdFactory } from './ids';
+import { collectionIdKind } from './ids';
 
 export const COLLECTION_STATUSES = ['draft', 'published'] as const;
 
@@ -48,10 +48,10 @@ export const briefInput = z.object({
 });
 export type BriefInput = z.infer<typeof briefInput>;
 
-export const collectionIdInput = z.object({ collectionId: collectionIdFactory.schema });
+export const collectionIdInput = z.object({ collectionId: collectionIdKind.schema });
 
 export const publishInput = z.object({
-  collectionId: collectionIdFactory.schema,
+  collectionId: collectionIdKind.schema,
   products: z.array(draftProductSchema).min(1).max(5),
 });
 export type PublishInput = z.infer<typeof publishInput>;

@@ -1,8 +1,9 @@
+import { idColumns } from '@arki/db/id';
 import { index, integer, jsonb, text, timestamp, varchar } from '@arki/db/pg';
 
 import type { ProductAttributes } from './types';
 import { schema } from '../_schema';
-import { productIdFactory } from './ids';
+import { productIdKind } from './ids';
 import { PRODUCT_CATEGORIES } from './types';
 
 export const productCategoryEnum = schema.enum('product_category', PRODUCT_CATEGORIES);
@@ -10,7 +11,7 @@ export const productCategoryEnum = schema.enum('product_category', PRODUCT_CATEG
 export const Product = schema.table(
   'products',
   {
-    id: productIdFactory.primaryColumn(),
+    id: idColumns(productIdKind).primaryColumn(),
     slug: text('slug').notNull().unique(),
     name: text('name').notNull(),
     tagline: text('tagline').notNull(),

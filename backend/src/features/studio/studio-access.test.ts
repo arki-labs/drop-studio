@@ -9,7 +9,7 @@ import { AI_CALL_BUDGETS } from '../../ai/call-limit';
 import { startFakeOllama } from '../../ai/fake-ollama';
 import { appRouter, createRpcContext, getBootedApp, handleAuthRequest } from '../../api';
 import { authRequest, cookiesFrom, signUpRequest } from '../../auth/test-requests';
-import { collectionIdFactory } from './ids';
+import { collectionIdKind } from './ids';
 
 /** Matches `OLLAMA_BASE_URL` in vitest.config.ts. */
 const FAKE_PORT = 3479;
@@ -47,7 +47,7 @@ describe('studio access', () => {
 
   it('refuses a guest on every studio procedure, while the shop stays open', async () => {
     const guest = await clientWith(new Headers());
-    const collectionId = orThrow(collectionIdFactory.create());
+    const collectionId = orThrow(collectionIdKind.create());
     const refused = { code: 'auth.unauthenticated', status: 401 };
 
     await expect(guest.studio.provider()).rejects.toMatchObject(refused);
@@ -95,7 +95,7 @@ describe('studio access', () => {
     const { collectionId } = await alice.studio.generate({ brief: BRIEF });
     const draft = await alice.studio.collection({ collectionId });
 
-    const missing = orThrow(collectionIdFactory.create());
+    const missing = orThrow(collectionIdKind.create());
     const notFound = (id: string) => ({ code: 'studio.collection_not_found', status: 404, data: { collectionId: id } });
     await expect(bob.studio.collection({ collectionId: missing })).rejects.toMatchObject(notFound(missing));
     await expect(bob.studio.collection({ collectionId })).rejects.toMatchObject(notFound(collectionId));

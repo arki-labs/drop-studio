@@ -8,6 +8,7 @@ import { Button } from '@arki/ui/button';
 import { Input } from '@arki/ui/input';
 import { Label } from '@arki/ui/label';
 import { Textarea } from '@arki/ui/textarea';
+import { collectionIdKind } from '@drop-studio/backend/studio/ids';
 
 import { site } from '~/config';
 import { formatPrice, titleCase } from '~/lib/format';
@@ -15,9 +16,12 @@ import { client, orpc } from '~/lib/orpc/client';
 
 export const Route = createFileRoute('/studio/$collectionId')({
   loader: async ({ context, params }) => {
+    const { collectionId } = params;
+    // A URL is outside input: an id the schema refuses names no collection.
+    if (!collectionIdKind.is(collectionId)) throw notFound();
     try {
       await context.queryClient.query({
-        ...orpc.studio.collection.queryOptions({ input: { collectionId: params.collectionId } }),
+        ...orpc.studio.collection.queryOptions({ input: { collectionId } }),
         staleTime: 0,
       });
     } catch (error) {
@@ -29,6 +33,7 @@ export const Route = createFileRoute('/studio/$collectionId')({
       }
       throw error;
     }
+    return { collectionId };
   },
   head: () => ({ meta: [{ title: `Draft collection · ${site.name}` }] }),
   component: CollectionPage,
@@ -37,7 +42,7 @@ export const Route = createFileRoute('/studio/$collectionId')({
 type DraftProduct = Awaited<ReturnType<typeof client.studio.collection>>['products'][number];
 
 function CollectionPage() {
-  const { collectionId } = Route.useParams();
+  const { collectionId } = Route.useLoaderData();
   const queryClient = useQueryClient();
   const collection = useSuspenseQuery(orpc.studio.collection.queryOptions({ input: { collectionId } }));
   const [products, setProducts] = useState<DraftProduct[]>(collection.data.products);

@@ -1,8 +1,8 @@
 import type { IdOf } from '@arki/contracts';
-import { createIdFactory } from '@arki/db/id';
+import { defineId } from '@arki/contracts';
 
-/** `prd…` ids: typed column, zod schema and generator in one place. */
-export const productIdFactory = createIdFactory('prd');
+/** `prd…` ids: the declaration carries the zod schema and the generator. */
+export const productIdKind = defineId('prd');
 
-/** Product id, read off the factory's schema. */
-export type ProductId = IdOf<typeof productIdFactory>;
+/** Product id, read off the declaration. */
+export type ProductId = IdOf<typeof productIdKind>;

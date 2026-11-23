@@ -7,10 +7,10 @@ import type { Database } from '../../db';
 import type { NewProduct } from '../catalog/types';
 import type { CollectionId } from './ids';
 import type { CollectionModel, DraftProduct, GeneratedCollection } from './types';
-import { productIdFactory } from '../catalog/ids';
+import { productIdKind } from '../catalog/ids';
 import { Product } from '../catalog/schema';
 import { CollectionAlreadyPublished, CollectionNotFound } from './failures';
-import { collectionIdFactory } from './ids';
+import { collectionIdKind } from './ids';
 import { Collection } from './schema';
 
 const tracer = trace.getTracer('@drop-studio/backend');
@@ -64,7 +64,7 @@ export class StudioRepository {
     model: string;
   }): Promise<CollectionModel> {
     // A fresh id that fails to generate is a bug, not a business outcome (as in the catalog seed).
-    const id = orThrow(collectionIdFactory.create());
+    const id = orThrow(collectionIdKind.create());
     const [row] = await this.db
       .insert(Collection)
       .values({
@@ -129,7 +129,7 @@ export class StudioRepository {
 
           const rows: NewProduct[] = products.map((product, index) => ({
             ...product,
-            id: orThrow(productIdFactory.create()),
+            id: orThrow(productIdKind.create()),
             slug: slugs[index] ?? kebab(product.name),
             stock: LAUNCH_STOCK,
           }));
