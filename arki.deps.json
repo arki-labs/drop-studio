@@ -7,7 +7,7 @@
     },
     "@arki/auth": {
       "path": "auth",
-      "version": "0.5.0"
+      "version": "0.6.0"
     },
     "@arki/cli": {
       "path": "cli",
