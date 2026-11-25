@@ -7,51 +7,51 @@
     },
     "@arki/auth": {
       "path": "auth",
-      "version": "0.4.0"
+      "version": "0.5.0"
     },
     "@arki/cli": {
       "path": "cli",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     "@arki/contracts": {
       "path": "contracts",
-      "version": "0.4.0"
+      "version": "0.4.2"
     },
     "@arki/db": {
       "path": "db",
-      "version": "0.5.1"
+      "version": "0.6.0"
     },
     "@arki/dot": {
       "path": "dot",
-      "version": "0.10.0"
+      "version": "0.11.0"
     },
     "@arki/env": {
       "path": "env",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     "@arki/failure": {
       "path": "failure",
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     "@arki/icons": {
       "path": "icons",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     "@arki/log": {
       "path": "log",
-      "version": "0.4.0"
+      "version": "0.4.1"
     },
     "@arki/mail": {
       "path": "mail",
-      "version": "0.5.0"
+      "version": "0.6.0"
     },
     "@arki/ts": {
       "path": "ts",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     "@arki/ui": {
       "path": "ui",
-      "version": "0.2.0"
+      "version": "0.2.1"
     }
   }
 }
